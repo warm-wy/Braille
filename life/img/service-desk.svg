@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
+  <title id="title">医院服务台示意</title>
+  <desc id="desc">医院服务台、问询提示牌与盲文点位</desc>
+  <rect width="480" height="300" fill="#f2f1ec"/>
+  <rect x="68" y="176" width="344" height="84" rx="4" fill="#fbfaf6" stroke="#121417" stroke-width="2"/>
+  <rect x="68" y="176" width="344" height="16" fill="#1f4a5c" opacity=".15"/>
+  <rect x="112" y="44" width="256" height="82" rx="6" fill="#fbfaf6" stroke="#121417" stroke-width="2"/>
+  <text x="240" y="82" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="700" fill="#121417">服务台 问询</text>
+  <text x="240" y="108" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4a4f55">问询处 · 导诊 · 无障碍服务</text>
+  <circle cx="158" cy="222" r="18" fill="none" stroke="#b98a3c" stroke-width="3"/>
+  <text x="158" y="231" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="700" fill="#b98a3c">?</text>
+  <g fill="#121417">
+    <circle cx="204" cy="216" r="2.8"/><circle cx="214" cy="216" r="2.8"/><circle cx="224" cy="216" r="2.8"/>
+    <circle cx="234" cy="216" r="2.8"/><circle cx="244" cy="216" r="2.8"/><circle cx="254" cy="216" r="2.8"/>
+    <circle cx="264" cy="216" r="2.8"/><circle cx="274" cy="216" r="2.8"/><circle cx="284" cy="216" r="2.8"/>
+    <circle cx="294" cy="216" r="2.8"/><circle cx="304" cy="216" r="2.8"/><circle cx="314" cy="216" r="2.8"/>
+    <circle cx="324" cy="216" r="2.8"/><circle cx="334" cy="216" r="2.8"/><circle cx="344" cy="216" r="2.8"/>
+  </g>
+  <path d="M374 128h30M389 113v30" stroke="#b98a3c" stroke-width="2" stroke-dasharray="5 5"/>
+</svg>
