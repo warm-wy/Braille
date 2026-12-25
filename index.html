@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>国家通用盲文 · 学习与闯关练习平台</title>
+<meta name="description" content="依据《国家通用盲文方案》（GF 0019—2018）建设的盲文科普、教学与闯关练习平台。">
+<link rel="stylesheet" href="assets/css/style.css?v=20261224n">
+<script src="assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html" class="active">首页</a>
+      <a href="learn/learn.html">学习盲文</a>
+      <a href="learn/practice.html">闯关练习</a>
+      <a href="demo/resources.html">盲文 3D 演示</a>
+      <a href="life/gallery.html">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <span class="eyebrow">触觉文字 · 可读也可写</span>
+        <h1>六个凸点，<br>一套能读写的文字。</h1>
+        <p class="lead">
+          盲文是视障者通用的触觉文字。本平台依照《国家通用盲文方案》逐条整理声母、韵母、
+          声调、标点与拼写规则，并提供汉语与盲文之间的双向练习。
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="learn/learn.html">开始学习</a>
+          <a class="btn ghost" href="learn/practice.html">进入闯关练习</a>
+        </div>
+        <dl class="hero-meta">
+          <div><dt>规范</dt><dd>国家通用盲文方案</dd></div>
+          <div><dt>实施</dt><dd>2018-07-01</dd></div>
+          <div><dt>基元</dt><dd>声母 · 韵母 · 声调</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="hero-plate">
+          <div class="plate-head"><span>CELL / 盲文方</span><span>2 × 3</span></div>
+          <div class="hero-cells" data-cells="1,3,4|2,3,6|2,5"></div>
+          <figcaption class="plate-read">盲文<small>3 方 · 声母 + 韵母 + 声调</small></figcaption>
+          <div class="plate-rule"></div>
+          <div class="plate-coord">左列 1 2 3 · 右列 4 5 6 · 读音按点位由小到大</div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="stats-strip">
+        <div><b>18</b><span>声母符号</span></div>
+        <div><b>34</b><span>韵母符号</span></div>
+        <div><b>4</b><span>声调符号</span></div>
+        <div><b>24</b><span>标点与符号</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="no">01 / 认识盲文</span>
+          <h2>方与点位：最小的读写单位</h2>
+        </div>
+        <span class="meta">CELL · 3 ROWS × 2 COLS</span>
+      </div>
+      <div class="grid-2 split">
+        <div class="prose">
+          <p>
+            盲文由凸起的点组成。最小的、可独立运用的单位叫 <b>方</b>（cell），
+            每方有三行两列六个固定位置，左列自上而下为 1、2、3，右列自上而下为 4、5、6。
+            按点位由小到大读作“（1 2）”“（1 3 4）”等。
+          </p>
+          <p>
+            汉语盲文用声母、韵母、声调三部分依次拼写一个音节：声母用一方，韵母用一方，
+            声调用一方。为节省篇幅，方案还规定了声调省写、词语简写与分词连写规则。
+          </p>
+          <a class="btn ghost small" href="learn/chapter-01.html">查看点位与方</a>
+        </div>
+        <div class="card cell-demo">
+          <div class="bcell lg" id="homeCell">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="hint">
+            <p style="margin:0 0 4px"><b>点 1</b> 2 3<br>点 4 <b>5</b> 6</p>
+            <p style="margin:0;color:var(--muted);font-size:12.5px">左列 1·2·3，右列 4·5·6<br>凸起为实心点，空心为无凸点</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="no">02 / 关于方案</span>
+          <h2>一份写给“读”与“写”的规范</h2>
+        </div>
+        <span class="meta">SPEC · GF 0019—2018</span>
+      </div>
+      <div class="grid-2" style="align-items:start;gap:40px">
+        <div class="prose">
+          <p>
+            2018 年发布的《国家通用盲文方案》在现行盲文基础上制定，保持了盲文稳定，
+            又确立了全部音节标调的总原则，解决了阅读时猜调、计算机处理困难等问题。
+          </p>
+          <p style="font-size:13.5px;color:var(--muted)">
+            方案正文 12 章，另有 3 个资料性附录：声母、韵母、声调、标点符号表，
+            拼写、标调、简写与分词连写规则。
+          </p>
+          <a class="btn ghost small" href="learn/learn.html">打开读本</a>
+        </div>
+        <dl class="fact-list">
+          <div><dt>规范名称</dt><dd>语言文字规范 · 国家通用盲文方案</dd></div>
+          <div><dt>规范编号</dt><dd>GF 0019—2018</dd></div>
+          <div><dt>发布与实施</dt><dd>2018-03-09 发布，2018-07-01 实施</dd></div>
+          <div><dt>发布单位</dt><dd>教育部 · 国家语委 · 中国残联</dd></div>
+          <div><dt>正文结构</dt><dd>12 章 + 3 个资料性附录</dd></div>
+          <div><dt>方案基元</dt><dd>声母、韵母、声调、标点符号</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="no">03 / 制定原则</span>
+          <h2>稳定 · 准确 · 节省 · 易学 · 利于信息化</h2>
+        </div>
+        <span class="meta">PRINCIPLE · 5</span>
+      </div>
+      <div class="grid-3">
+        <div class="card feature"><h3>稳定</h3><p>沿用现行盲文的声母、韵母、声调、标点符号，保持盲文稳定。</p></div>
+        <div class="card feature"><h3>准确</h3><p>准确书写国家通用语音，全部音节标调，减少依靠上下文猜测读音。</p></div>
+        <div class="card feature"><h3>节省</h3><p>通过声调省写与词语简写，减少盲文篇幅。</p></div>
+        <div class="card feature"><h3>易学</h3><p>方案简明，便于学习与推广。</p></div>
+        <div class="card feature"><h3>利于信息化</h3><p>提高盲文信息处理的准确率与效率，为盲文信息化提供保障。</p></div>
+        <div class="card feature"><h3>规范框架</h3><p>范围、引用文件、术语定义、总则、声韵调与标点、拼写、标调、简写、分词连写。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="no">04 / 平台内容</span>
+          <h2>从读到写，四种打开方式</h2>
+        </div>
+        <span class="meta">MODULE · 04</span>
+      </div>
+      <div class="grid-2">
+        <a class="card feature" href="learn/learn.html">
+          <span class="num">01 · 学习</span>
+          <h3>系统学习盲文</h3>
+          <p>板块总览含十二章读本、字典与学习工具，按方案章节讲解声母、韵母、声调、标点、拼写、标调、简写与分词连写，并包含数字盲文、字母盲文与布莱尔盲文符号排列顺序。</p>
+          <span class="go">进入学习 →</span>
+        </a>
+        <a class="card feature" href="learn/practice.html">
+          <span class="num">02 · 闯关练习</span>
+          <h3>双向闯关练习</h3>
+          <p>独立闯关练习板块：看汉字写盲文、看盲文写汉字两个方向，分关挑战，实时判定并统计正确率，错题单独归入错题集。</p>
+          <span class="go">开始闯关 →</span>
+        </a>
+        <a class="card feature" href="demo/resources.html">
+          <span class="num">03 · 资源</span>
+          <h3>书写演示</h3>
+          <p>三维还原盲文板与盲文笔：输入一句汉字，看笔尖逐方压点、抬板摸读的全过程。</p>
+          <span class="go">去看演示 →</span>
+        </a>
+        <a class="card feature" href="life/gallery.html">
+          <span class="num">04 · 生活</span>
+          <h3>生活中的盲文</h3>
+          <p>查看电梯、楼梯、盲道等真实场景里的盲文，也可以拍照识别印刷文字并生成盲文。</p>
+          <span class="go">去看看 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="quote-band">
+    <div class="wrap">
+      <blockquote class="quote">盲文不是符号的堆叠，而是让语言落在指尖的方式。</blockquote>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>声母 18 · 韵母 34 · 声调 4 · 标点 24</div>
+  </div>
+</footer>
+
+<script src="assets/js/ui.js"></script>
+<script>
+  // 首页点位演示：按 1→6 依次点亮
+  document.addEventListener('DOMContentLoaded', function () {
+    var dots = document.querySelectorAll('#homeCell i');
+    var i = 0;
+    setInterval(function () {
+      dots.forEach(function (d) { d.classList.remove('on'); });
+      dots[i % 6].classList.add('on');
+      i++;
+    }, 700);
+  });
+</script>
+<script src="assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

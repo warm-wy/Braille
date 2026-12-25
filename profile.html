@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人中心 · 国家通用盲文</title>
+<meta name="description" content="个人中心：管理个人资料、查看学习记录、测试记录、发布内容、收藏与评论。">
+<script src="assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="life/css/life.css">
+<link rel="stylesheet" href="assets/css/theme.css?v=20261224n">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="国家通用盲文首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>TOUCH · READ · WRITE</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="learn/learn.html">学习盲文</a>
+      <a href="learn/practice.html">闯关练习</a>
+      <a href="demo/resources.html">盲文 3D 演示</a>
+      <a href="life/gallery.html">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap profile-main">
+  <section class="profile-hero">
+    <div>
+      <h1>个人中心</h1>
+      <p>管理你的本地资料，查看学习与测试记录，以及发布、收藏和评论。</p>
+      <div class="profile-hero-meta">
+        <span>本地账号</span>
+        <span>无需登录</span>
+        <span>数据保存在当前浏览器</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="profile-grid">
+    <aside class="profile-card" aria-label="个人资料">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar-big" id="profileAvatarBig">访</div>
+        <div class="profile-avatar-actions">
+          <label class="btn small ghost" for="avatarFile">上传头像</label>
+          <input type="file" id="avatarFile" accept="image/*" hidden>
+          <button type="button" class="btn small ghost" id="avatarResetBtn">移除头像</button>
+        </div>
+        <div class="profile-name-line">
+          <b id="profileNamePreview">访客</b>
+          <span id="profileIdText">本地账号</span>
+        </div>
+      </div>
+
+      <form class="profile-form" id="profileForm" novalidate>
+        <label class="profile-field">
+          <span>名称</span>
+          <input type="text" id="profileName" maxlength="16" placeholder="输入你的昵称" autocomplete="nickname">
+        </label>
+        <div class="profile-form-row">
+          <label class="profile-field">
+            <span>性别</span>
+            <select id="profileGender">
+              <option value="">未填写</option>
+              <option value="男">男</option>
+              <option value="女">女</option>
+              <option value="其他">其他</option>
+              <option value="不愿透露">不愿透露</option>
+            </select>
+          </label>
+          <label class="profile-field">
+            <span>年龄</span>
+            <input type="number" id="profileAge" min="0" max="120" placeholder="未填写" inputmode="numeric">
+          </label>
+        </div>
+        <div class="profile-field">
+          <span>头像底色</span>
+          <div class="forum-swatches" id="profileSwatches"></div>
+        </div>
+        <button type="submit" class="btn profile-save" id="profileSaveBtn">保存资料</button>
+        <p class="profile-msg" id="profileMsg" role="status"></p>
+      </form>
+    </aside>
+
+    <section class="profile-content" aria-label="个人记录">
+      <div class="profile-stats" id="profileStats"></div>
+      <div class="profile-tabs" role="tablist" aria-label="个人记录分类">
+        <button type="button" class="profile-tab is-active" data-tab="learn" role="tab" aria-selected="true">学习与测试</button>
+        <button type="button" class="profile-tab" data-tab="posts" role="tab" aria-selected="false">我的发布</button>
+        <button type="button" class="profile-tab" data-tab="social" role="tab" aria-selected="false">收藏与评论</button>
+      </div>
+      <div id="profileContent"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台</div>
+    <div>内容依据《国家通用盲文方案》（GF 0019—2018）</div>
+  </div>
+</footer>
+
+<script src="assets/js/words.js"></script>
+<script src="life/js/gallery-data.js"></script>
+<script src="life/js/forum-local.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Forum = window.LifeForum;
+  Forum.init();
+  var SCORE_KEY = 'braille.chapterQuiz.v1';
+  var PRACTICE_KEY = 'braillePractice.progress.v1';
+  var MISTAKE_KEY = 'braillePractice.mistakes.v1';
+  var CHAPTERS = [
+    { id: 's1', no: '01', title: '认识盲文：方与点位' },
+    { id: 's2', no: '02', title: '18 个声母符号' },
+    { id: 's3', no: '03', title: '韵母符号' },
+    { id: 's4', no: '04', title: '四声与轻声' },
+    { id: 's5', no: '05', title: '标点与专用符号' },
+    { id: 's6', no: '06', title: '音节怎样拼成一方盲文' },
+    { id: 's7', no: '07', title: '哪里标调，哪里省写' },
+    { id: 's8', no: '08', title: '常用字的简写' },
+    { id: 's9', no: '09', title: '词内连写，词间分开' },
+    { id: 's10', no: '10', title: '数字盲文' },
+    { id: 's11', no: '11', title: '字母盲文' },
+    { id: 's12', no: '12', title: '布莱尔盲文符号排列顺序' }
+  ];
+  var CHAPTER_PASS = 3;
+  var currentTab = 'learn';
+  var pendingColor = Forum.getUser().color || '#b5762f';
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function read(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function avatarHTML(user, cls) {
+    var initial = (user.name || '访').charAt(0);
+    if (user.avatar) return '<span class="' + cls + '" style="background:' + esc(user.color) + '"><img src="' + esc(user.avatar) + '" alt="个人头像"></span>';
+    return '<span class="' + cls + '" style="background:' + esc(user.color) + '">' + esc(initial) + '</span>';
+  }
+
+  function renderAvatar() {
+    var u = Forum.getUser();
+    var big = document.getElementById('profileAvatarBig');
+    if (big) {
+      if (u.avatar) big.innerHTML = '<img src="' + esc(u.avatar) + '" alt="个人头像">';
+      else { big.textContent = (u.name || '访').charAt(0); big.style.background = u.color || '#b5762f'; }
+    }
+    var namePrev = document.getElementById('profileNamePreview');
+    if (namePrev) namePrev.textContent = u.name || '访客';
+    var idText = document.getElementById('profileIdText');
+    if (idText) {
+      var bits = [];
+      if (u.gender) bits.push(u.gender);
+      if (u.age) bits.push(u.age + ' 岁');
+      idText.textContent = bits.length ? bits.join(' · ') : '本地账号';
+    }
+    var nameInput = document.getElementById('profileName');
+    var genderInput = document.getElementById('profileGender');
+    var ageInput = document.getElementById('profileAge');
+    if (nameInput) nameInput.value = u.name || '';
+    if (genderInput) genderInput.value = u.gender || '';
+    if (ageInput) ageInput.value = u.age || '';
+    pendingColor = u.color || '#b5762f';
+    var sw = document.getElementById('profileSwatches');
+    if (sw) {
+      sw.innerHTML = Forum.avatarColors.map(function (c) {
+        return '<button type="button" class="forum-swatch' + (c === pendingColor ? ' is-active' : '') + '" data-color="' + esc(c) + '" style="background:' + esc(c) + '" aria-label="选择头像底色 ' + esc(c) + '" aria-pressed="' + (c === pendingColor ? 'true' : 'false') + '"></button>';
+      }).join('');
+      sw.querySelectorAll('.forum-swatch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pendingColor = btn.getAttribute('data-color');
+          sw.querySelectorAll('.forum-swatch').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+    }
+  }
+
+  function chapterData() {
+    var scores = read(SCORE_KEY, {});
+    var rows = CHAPTERS.map(function (c) {
+      var score = scores[c.id];
+      var has = typeof score === 'number';
+      return {
+        id: c.id, no: c.no, title: c.title,
+        tested: has, score: has ? score : null,
+        passed: has && score >= CHAPTER_PASS
+      };
+    });
+    var tested = rows.filter(function (r) { return r.tested; }).length;
+    var passed = rows.filter(function (r) { return r.passed; }).length;
+    return { rows: rows, tested: tested, passed: passed, total: rows.length };
+  }
+
+  function practiceData() {
+    var progress = read(PRACTICE_KEY, {});
+    var levels = window.LEVELS || [];
+    var modes = [
+      { id: 'han2br', name: '看汉字写盲文' },
+      { id: 'br2han', name: '看盲文写汉字' }
+    ];
+    var rows = [];
+    var passedCount = 0, stars = 0, plays = 0;
+    modes.forEach(function (m) {
+      var recs = progress[m.id] || {};
+      levels.forEach(function (lv, idx) {
+        var rec = recs[lv.id];
+        if (!rec) return;
+        var best = rec.best || 0;
+        var st = best >= 0.999 ? 3 : (best >= 0.9 ? 2 : (best >= lv.pass ? 1 : 0));
+        if (best >= lv.pass) passedCount++;
+        stars += st;
+        plays += rec.plays || 0;
+        rows.push({
+          mode: m.name, level: '第 ' + (idx + 1) + ' 关 · ' + (lv.name || lv.id),
+          best: Math.round(best * 100), plays: rec.plays || 0,
+          passed: best >= lv.pass, stars: st
+        });
+      });
+    });
+    var totalLevels = levels.length * 2;
+    var mistakes = read(MISTAKE_KEY, []).filter(function (m) { return !m.fixed; }).length;
+    return {
+      rows: rows, passed: passedCount, total: totalLevels,
+      stars: stars, maxStars: totalLevels * 3, plays: plays, mistakes: mistakes
+    };
+  }
+
+  function renderStats() {
+    var ch = chapterData();
+    var pr = practiceData();
+    var st = Forum.getMyStats();
+    var el = document.getElementById('profileStats');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="profile-stat"><b>' + ch.tested + '/' + ch.total + '</b><span>章节测试</span></div>' +
+      '<div class="profile-stat"><b>' + pr.passed + '/' + pr.total + '</b><span>闯关通过</span></div>' +
+      '<div class="profile-stat"><b>' + st.posts + '</b><span>我的发布</span></div>' +
+      '<div class="profile-stat"><b>' + st.favorites + '</b><span>我的收藏</span></div>' +
+      '<div class="profile-stat"><b>' + st.comments + '</b><span>我的评论</span></div>';
+  }
+
+  function recordHTML(title, sub, right) {
+    return '<div class="profile-record"><div class="profile-record-main"><p class="profile-record-title">' + esc(title) + '</p><p class="profile-record-sub">' + esc(sub) + '</p></div><div class="profile-record-right">' + (right || '') + '</div></div>';
+  }
+
+  function renderLearn() {
+    var ch = chapterData();
+    var pr = practiceData();
+    var html = '';
+    html += '<section class="profile-section">' +
+      '<div class="profile-section-head"><h2>学习进度</h2><a class="profile-mini-link" href="learn/learn.html">继续学习 →</a></div>' +
+      '<div class="profile-two-col">' +
+        '<div>' +
+          '<p class="profile-record-sub">章节学习进度</p>' +
+          '<div class="profile-progress-bar"><i style="width:' + Math.round(ch.tested / ch.total * 100) + '%"></i></div>' +
+          '<p class="profile-record-sub">已测试 ' + ch.tested + ' / ' + ch.total + ' 章，其中通过测试 ' + ch.passed + ' 章</p>' +
+        '</div>' +
+        '<div>' +
+          '<p class="profile-record-sub">闯关练习进度</p>' +
+          '<div class="profile-progress-bar"><i style="width:' + (pr.total ? Math.round(pr.passed / pr.total * 100) : 0) + '%"></i></div>' +
+          '<p class="profile-record-sub">已通过 ' + pr.passed + ' / ' + pr.total + ' 关，获得 ' + pr.stars + ' / ' + pr.maxStars + ' 星</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="profile-record-list" style="margin-top:14px">' +
+        recordHTML('错题集', pr.mistakes ? '当前还有 ' + pr.mistakes + ' 道待巩固错题' : '目前没有待巩固的错题', '<a class="btn small ghost" href="learn/practice.html#mistakes">查看错题</a>') +
+      '</div>' +
+    '</section>';
+
+    html += '<section class="profile-section">' +
+      '<div class="profile-section-head"><h2>章节测试记录</h2><p>每章满分 5 分，3 分及以上通过</p></div>' +
+      '<div class="profile-record-list">' +
+        ch.rows.map(function (r) {
+          var badge = !r.tested ? '<span class="profile-badge">未测试</span>' :
+            (r.passed ? '<span class="profile-badge passed">已通过 ' + r.score + '/5</span>' : '<span class="profile-badge failed">未通过 ' + r.score + '/5</span>');
+          return recordHTML('第 ' + r.no + ' 章 · ' + r.title, r.tested ? '最高得分 ' + r.score + ' / 5' : '还没有测试记录', badge);
+        }).join('') +
+      '</div>' +
+    '</section>';
+
+    html += '<section class="profile-section">' +
+      '<div class="profile-section-head"><h2>闯关练习记录</h2><p>' + (pr.rows.length ? '共 ' + pr.rows.length + ' 条最佳记录' : '还没有闯关记录') + '</p></div>' +
+      (pr.rows.length ?
+        '<div class="profile-record-list">' + pr.rows.map(function (r) {
+          return recordHTML(r.mode + ' · ' + r.level, '最佳正确率 ' + r.best + '% · 已挑战 ' + r.plays + ' 次',
+            (r.passed ? '<span class="profile-badge passed">已通过</span>' : '<span class="profile-badge failed">未通过</span>') +
+            '<span class="profile-badge stars">' + (r.stars ? '★'.repeat(r.stars) : '未得星') + '</span>');
+        }).join('') + '</div>'
+        : '<div class="profile-empty">完成一次闯关练习后，这里会显示你的最佳成绩。</div>') +
+    '</section>';
+    return html;
+  }
+
+  function renderPosts() {
+    var posts = Forum.getMyPosts();
+    if (!posts.length) {
+      return '<section class="profile-section"><div class="profile-section-head"><h2>我的发布</h2><a class="profile-mini-link" href="life/gallery.html">去分享 →</a></div><div class="profile-empty">你还没有发布过场景分享。到「生活中的盲文」分享你拍到的场景吧。</div></section>';
+    }
+    return '<section class="profile-section"><div class="profile-section-head"><h2>我的发布</h2><p>共 ' + posts.length + ' 条</p></div><div class="profile-record-list">' +
+      posts.map(function (p) {
+        return recordHTML(p.title, (p.categoryName || '其他') + ' · ' + Forum.formatTime(p.createdAt) + (p.intro ? ' · ' + p.intro : ''),
+          '<a class="btn small ghost" href="life/gallery.html#post-' + esc(p.id) + '">查看</a>' +
+          '<button type="button" class="btn small ghost forum-danger" data-del-post="' + esc(p.id) + '">删除</button>');
+      }).join('') + '</div></section>';
+  }
+
+  function renderSocial() {
+    var favs = Forum.getMyFavorites();
+    var comments = Forum.getMyComments();
+    var favHTML = favs.length ? favs.map(function (f) {
+      var link = f.targetId.indexOf('cat:') === 0 ? 'life/gallery.html#cat-' + f.targetId.slice(4) : 'life/gallery.html';
+      return recordHTML(f.title, '已收藏 · 当前赞数 ' + f.count,
+        '<a class="btn small ghost" href="' + link + '">查看</a>' +
+        '<button type="button" class="btn small ghost" data-unfav="' + esc(f.targetId) + '">取消收藏</button>');
+    }).join('') : '<div class="profile-empty">还没有收藏内容。在场景详情里点击「收藏」后会出现在这里。</div>';
+    var cmtHTML = comments.length ? comments.map(function (c) {
+      return recordHTML('评论于「' + Forum.getTargetTitle(c.targetId) + '」', c.text + ' · ' + Forum.formatTime(c.createdAt),
+        '<button type="button" class="btn small ghost forum-danger" data-del-comment="' + esc(c.id) + '">删除</button>');
+    }).join('') : '<div class="profile-empty">还没有发表过评论。</div>';
+    return '<section class="profile-section"><div class="profile-section-head"><h2>我的收藏</h2><p>共 ' + favs.length + ' 项</p></div><div class="profile-record-list">' + favHTML + '</div></section>' +
+      '<section class="profile-section"><div class="profile-section-head"><h2>我的评论</h2><p>共 ' + comments.length + ' 条</p></div><div class="profile-record-list">' + cmtHTML + '</div></section>';
+  }
+
+  function renderContent() {
+    renderStats();
+    var host = document.getElementById('profileContent');
+    if (!host) return;
+    if (currentTab === 'posts') host.innerHTML = renderPosts();
+    else if (currentTab === 'social') host.innerHTML = renderSocial();
+    else host.innerHTML = renderLearn();
+    bindContent();
+  }
+
+  function bindContent() {
+    var host = document.getElementById('profileContent');
+    if (!host) return;
+    host.querySelectorAll('[data-del-post]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!window.confirm('确定删除这条发布吗？')) return;
+        Forum.deletePost(btn.getAttribute('data-del-post')).then(function (ok) {
+          if (ok) { renderContent(); window.dispatchEvent(new CustomEvent('life-profile-updated')); }
+        });
+      });
+    });
+    host.querySelectorAll('[data-unfav]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        Forum.toggleFavorite(btn.getAttribute('data-unfav'));
+        renderContent();
+      });
+    });
+    host.querySelectorAll('[data-del-comment]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!window.confirm('确定删除这条评论吗？')) return;
+        if (Forum.deleteComment(btn.getAttribute('data-del-comment'))) renderContent();
+      });
+    });
+  }
+
+  document.querySelectorAll('.profile-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      currentTab = tab.getAttribute('data-tab');
+      document.querySelectorAll('.profile-tab').forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderContent();
+    });
+  });
+
+  var form = document.getElementById('profileForm');
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = document.getElementById('profileName').value.trim();
+      var gender = document.getElementById('profileGender').value;
+      var age = document.getElementById('profileAge').value.trim();
+      var msg = document.getElementById('profileMsg');
+      if (!name) {
+        msg.textContent = '名称不能为空';
+        msg.classList.add('is-error');
+        return;
+      }
+      if (age && (Number(age) < 0 || Number(age) > 120)) {
+        msg.textContent = '请输入 0—120 之间的年龄';
+        msg.classList.add('is-error');
+        return;
+      }
+      Forum.updateUser({ name: name, gender: gender, age: age, color: pendingColor });
+      renderAvatar();
+      renderContent();
+      window.dispatchEvent(new CustomEvent('life-profile-updated'));
+      msg.textContent = '资料已保存';
+      msg.classList.remove('is-error');
+    });
+  }
+
+  var avatarFile = document.getElementById('avatarFile');
+  if (avatarFile) {
+    avatarFile.addEventListener('change', function () {
+      var file = avatarFile.files && avatarFile.files[0];
+      if (!file) return;
+      var msg = document.getElementById('profileMsg');
+      Forum.compressImage(file, 240, 0.86).then(function (dataUrl) {
+        Forum.updateUser({ avatar: dataUrl });
+        renderAvatar();
+        window.dispatchEvent(new CustomEvent('life-profile-updated'));
+        if (msg) { msg.textContent = '头像已更新'; msg.classList.remove('is-error'); }
+      }).catch(function () {
+        if (msg) { msg.textContent = '头像读取失败，请换一张图片'; msg.classList.add('is-error'); }
+      });
+      avatarFile.value = '';
+    });
+  }
+  var avatarReset = document.getElementById('avatarResetBtn');
+  if (avatarReset) {
+    avatarReset.addEventListener('click', function () {
+      Forum.updateUser({ avatar: '' });
+      renderAvatar();
+      window.dispatchEvent(new CustomEvent('life-profile-updated'));
+      var msg = document.getElementById('profileMsg');
+      if (msg) { msg.textContent = '已移除头像'; msg.classList.remove('is-error'); }
+    });
+  }
+
+  renderAvatar();
+  renderContent();
+})();
+</script>
+<script src="assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>
