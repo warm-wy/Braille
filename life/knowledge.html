@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无障碍常识 · 生活中的盲文</title>
+<meta http-equiv="refresh" content="0; url=gallery.html">
+<script>try{window.location.replace('gallery.html');}catch(e){}</script>
+<meta name="description" content="生活中的盲文无障碍常识：6 条误区澄清、助盲礼仪、法规标准时间线、10 项自检清单、音序术语表与常见问题。">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="css/life.css">
+<style>
+  /* 无障碍常识页局部样式 */
+  .life-knowledge-toc {
+    margin-top: 12px;
+  }
+  .life-knowledge-toc a {
+    text-decoration: none;
+  }
+  .life-myth summary {
+    align-items: flex-start;
+    padding: 0;
+    min-height: 0;
+  }
+  .life-myth summary .life-myth-tag {
+    flex: none;
+    margin: 2px 0 0;
+  }
+  .life-myth summary .life-myth-q {
+    flex: 1 1 auto;
+    margin: 0;
+  }
+  .life-myth .life-details-body {
+    padding: 10px 0 0;
+  }
+  .life-myth-source {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .life-myth-source b,
+  .life-myth-a b { color: var(--ink); }
+  .life-etiquette h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .life-etiquette ul {
+    padding-left: 0;
+    list-style: none;
+  }
+  .life-etiquette li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .life-etiquette li + li { margin-top: 4px; }
+  .life-etiquette-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 4px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .life-etiquette.is-do .life-etiquette-icon { color: var(--good); }
+  .life-etiquette.is-dont .life-etiquette-icon { color: var(--bad); }
+  .life-timeline-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin-bottom: 4px;
+  }
+  .life-timeline-head .life-timeline-year {
+    margin-right: 2px;
+  }
+  .life-timeline-date {
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+  .life-timeline-desc .life-timeline-label {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .life-timeline-item.is-abolished {
+    filter: grayscale(.85);
+    opacity: .62;
+  }
+  .life-timeline-item.is-abolished .life-timeline-title {
+    color: var(--ink-2);
+  }
+  .life-timeline-item.is-abolished::before {
+    background: var(--ink-2);
+  }
+  .life-check-summary {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .life-check-summary b {
+    font-family: var(--mono);
+    font-size: 18px;
+  }
+  .life-checklist-side .life-progress-track {
+    background: var(--card);
+  }
+  .life-checklist-side .life-progress-item {
+    margin-bottom: 12px;
+  }
+  .life-reset-confirm {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .life-reset-confirm p { margin: 0 0 8px; }
+  .life-check-status {
+    margin: 10px 0 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .life-glossary-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 0 0 12px;
+  }
+  .life-glossary-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 2px 9px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  .life-glossary-nav a:hover,
+  .life-glossary-nav a:focus-visible {
+    border-color: var(--line);
+    color: var(--ink);
+  }
+  .life-glossary-item {
+    scroll-margin-top: 120px;
+  }
+  .life-glossary-item:target {
+    outline: 2px solid var(--teal);
+    outline-offset: 4px;
+  }
+  .life-faq-list .life-details-body p {
+    margin: 0;
+  }
+  .life-knowledge-empty {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 768px) {
+    .life-myth-grid,
+    .life-etiquette-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    .life-myth-grid,
+    .life-etiquette-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<a class="life-skip" href="#main">跳到主内容</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="gallery.html" class="active">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<div class="learn-subnav life-subnav">
+  <div class="wrap">
+    <span class="subnav-label">生活中的盲文</span>
+    <nav class="subnav-links" aria-label="生活板块导航">
+      <a href="community.html" hidden>总览</a>
+      <a href="gallery.html" hidden>实景图鉴</a>
+      <a href="quiz.html" hidden>正误辨析</a>
+      <a href="ocr.html">拍照转盲文</a>
+      <a href="knowledge.html" class="on" aria-current="page" hidden>无障碍常识</a>
+    </nav>
+  </div>
+</div>
+
+<main id="main" class="wrap life-main">
+
+  <!-- ========== 页头 ========== -->
+  <section class="life-block-tight" aria-labelledby="knowledgeTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">KNOWLEDGE · 无障碍常识</span>
+        <h1 id="knowledgeTitle">把常识变成可核对的依据</h1>
+        <p class="lead">从常见误区、助盲礼仪到法规标准与自检清单，内容尽量标明出处与现行状态；遇到不确定的标准文本，以官方最新发布为准。</p>
+      </div>
+      <div class="card life-stat" aria-label="自检清单项数">
+        <b id="checkTotalHead">—</b>
+        <span>项自检清单</span>
+      </div>
+    </div>
+    <div class="life-actions life-knowledge-toc" aria-label="本页分区导航">
+      <a class="btn ghost small" href="#myths">误区澄清</a>
+      <a class="btn ghost small" href="#etiquette">助盲礼仪</a>
+      <a class="btn ghost small" href="#timeline">法规标准</a>
+      <a class="btn ghost small" href="#checklist">自检清单</a>
+      <a class="btn ghost small" href="#glossary">术语表</a>
+      <a class="btn ghost small" href="#faq">FAQ</a>
+    </div>
+  </section>
+
+  <!-- ========== 1. 误区澄清 ========== -->
+  <section id="myths" class="life-block" aria-labelledby="mythsTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">MYTHS · 误区澄清</span>
+        <h2 id="mythsTitle">6 条常见误区</h2>
+        <p class="lead">点击任意一条展开事实与依据；两列排列，手机上自动变为单列。</p>
+      </div>
+    </div>
+    <div class="life-myth-grid" id="mythList">
+      <p class="life-muted">正在加载误区…</p>
+    </div>
+  </section>
+
+  <!-- ========== 2. 助盲礼仪 ========== -->
+  <section id="etiquette" class="life-block" aria-labelledby="etiquetteTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">ETIQUETTE · 助盲礼仪</span>
+        <h2 id="etiquetteTitle">先询问，再行动</h2>
+        <p class="lead">帮助的前提是尊重对方的意愿与自主；下面两列分别是“可以做”和“不要做”。</p>
+      </div>
+    </div>
+    <div class="life-etiquette-grid" id="etiquetteGrid">
+      <p class="life-muted">正在加载助盲礼仪…</p>
+    </div>
+  </section>
+
+  <!-- ========== 3. 法规标准时间线 ========== -->
+  <section id="timeline" class="life-block" aria-labelledby="timelineTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">STANDARDS · 法规标准时间线</span>
+        <h2 id="timelineTitle">按年份升序排列</h2>
+        <p class="lead">标明名称、现行 / 废止状态与本板块关系；废止项灰显并注废止时间。MZ/T 266—2026 单独标注引用标准滞后。</p>
+      </div>
+    </div>
+    <ol class="life-timeline" id="timelineList">
+      <li class="life-timeline-item"><p class="life-muted">正在加载法规标准…</p></li>
+    </ol>
+  </section>
+
+  <!-- ========== 4. 自检清单 ========== -->
+  <section id="checklist" class="life-block" aria-labelledby="checklistTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">CHECKLIST · 自检清单</span>
+        <h2 id="checklistTitle">盲文标识 10 项自检</h2>
+        <p class="lead">逐项勾选，右侧实时显示“已满足 x/10”；进度只保存在当前浏览器。重置需要二次确认。</p>
+      </div>
+    </div>
+    <div class="life-checklist-layout">
+      <ul class="life-checklist" id="checklistItems">
+        <li><p class="life-muted">正在加载自检清单…</p></li>
+      </ul>
+      <aside class="card life-checklist-side" aria-label="自检进度与重置">
+        <h3>自检进度</h3>
+        <p class="life-check-summary" id="checkSummary" aria-live="polite">已满足 <b id="checkCount">0/10</b></p>
+        <div class="life-progress-item">
+          <div class="life-progress-track" id="checkTrack" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="自检完成进度">
+            <i class="life-progress-fill" id="checkFill"></i>
+          </div>
+        </div>
+        <div class="life-actions">
+          <button type="button" class="btn ghost small" id="resetChecklistBtn">重置清单</button>
+        </div>
+        <div class="life-reset-confirm" id="resetConfirm" hidden>
+          <p>确定要清空全部自检勾选吗？请再次确认。</p>
+          <div class="life-actions">
+            <button type="button" class="btn small" id="confirmResetBtn">确认重置</button>
+            <button type="button" class="btn ghost small" id="cancelResetBtn">取消</button>
+          </div>
+        </div>
+        <p class="life-check-status" id="checkStatus" role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== 5. 术语表 ========== -->
+  <section id="glossary" class="life-block" aria-labelledby="glossaryTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">GLOSSARY · 术语表</span>
+        <h2 id="glossaryTitle">按音序排列</h2>
+        <p class="lead">点击术语可跳到对应条目；每个条目都带有独立锚点。</p>
+      </div>
+    </div>
+    <nav class="life-glossary-nav" id="glossaryNav" aria-label="术语锚点索引"></nav>
+    <dl class="life-glossary" id="glossaryList">
+      <p class="life-muted">正在加载术语…</p>
+    </dl>
+  </section>
+
+  <!-- ========== 6. FAQ ========== -->
+  <section id="faq" class="life-block" aria-labelledby="faqTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">FAQ · 常见问题</span>
+        <h2 id="faqTitle">你可能还想问</h2>
+        <p class="lead">点击问题展开答案；覆盖数字写法、字母号、OCR 与盲文识别、标准版本和隐私说明。</p>
+      </div>
+    </div>
+    <div class="life-faq-list" id="faqList">
+      <p class="life-muted">正在加载常见问题…</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>实景图鉴 10 · 辨析 12 题 · 常识 6 误区</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/data/pinyinMap.js"></script>
+<script src="../assets/data/pinyinToChars.js"></script>
+<script src="../assets/js/braille-util.js"></script>
+<script src="js/life-data.js"></script>
+<script src="js/life-common.js"></script>
+<script src="js/life-braille.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var knowledge = (window.LIFE_DATA && window.LIFE_DATA.knowledge) ? window.LIFE_DATA.knowledge : null;
+
+  var mythList = document.getElementById('mythList');
+  var etiquetteGrid = document.getElementById('etiquetteGrid');
+  var timelineList = document.getElementById('timelineList');
+  var checklistItems = document.getElementById('checklistItems');
+  var checkTotalHead = document.getElementById('checkTotalHead');
+  var checkCount = document.getElementById('checkCount');
+  var checkSummary = document.getElementById('checkSummary');
+  var checkTrack = document.getElementById('checkTrack');
+  var checkFill = document.getElementById('checkFill');
+  var resetChecklistBtn = document.getElementById('resetChecklistBtn');
+  var resetConfirm = document.getElementById('resetConfirm');
+  var confirmResetBtn = document.getElementById('confirmResetBtn');
+  var cancelResetBtn = document.getElementById('cancelResetBtn');
+  var checkStatus = document.getElementById('checkStatus');
+  var glossaryNav = document.getElementById('glossaryNav');
+  var glossaryList = document.getElementById('glossaryList');
+  var faqList = document.getElementById('faqList');
+
+  var checklistData = [];
+  var checkedState = {};
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function readStore(name, fallback) {
+    if (window.LifeCommon && typeof window.LifeCommon.get === 'function') {
+      return window.LifeCommon.get(name, fallback);
+    }
+    try {
+      var raw = window.localStorage.getItem('brailleLife.' + name + '.v1');
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeStore(name, value) {
+    if (window.LifeCommon && typeof window.LifeCommon.set === 'function') {
+      return window.LifeCommon.set(name, value);
+    }
+    try {
+      window.localStorage.setItem('brailleLife.' + name + '.v1', JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function emptyBlock(container, message, colspanClass) {
+    if (!container) return;
+    var p = document.createElement('p');
+    p.className = 'life-empty' + (colspanClass ? ' ' + colspanClass : '');
+    p.textContent = message;
+    container.innerHTML = '';
+    container.appendChild(p);
+  }
+
+  /* ================= 1. 误区澄清 ================= */
+
+  function renderMyths() {
+    if (!mythList) return;
+    var list = knowledge && Array.isArray(knowledge.myths) ? knowledge.myths : null;
+    if (!list) {
+      emptyBlock(mythList, '常识数据未加载，请检查 life-data.js 是否已正确引入。', 'life-knowledge-empty');
+      return;
+    }
+    if (!list.length) {
+      emptyBlock(mythList, '暂无误区条目。', 'life-knowledge-empty');
+      return;
+    }
+    mythList.innerHTML = list.map(function (item, i) {
+      var wrong = item && item.wrong != null ? item.wrong : '未命名误区';
+      var fact = item && item.fact != null ? item.fact : '';
+      var source = item && item.source != null ? item.source : '';
+      return '<details class="life-details life-myth">' +
+        '<summary>' +
+          '<span class="life-myth-tag">误区 ' + (i + 1) + '</span>' +
+          '<span class="life-myth-q">' + esc(wrong) + '</span>' +
+        '</summary>' +
+        '<div class="life-details-body">' +
+          '<p class="life-myth-a"><b>事实：</b>' + esc(fact) + '</p>' +
+          '<p class="life-myth-source"><b>依据：</b>' + esc(source) + '</p>' +
+        '</div>' +
+      '</details>';
+    }).join('');
+  }
+
+  /* ================= 2. 助盲礼仪 ================= */
+
+  function renderEtiquette() {
+    if (!etiquetteGrid) return;
+    var data = knowledge && knowledge.etiquette ? knowledge.etiquette : null;
+    if (!data) {
+      emptyBlock(etiquetteGrid, '常识数据未加载，请检查 life-data.js 是否已正确引入。', 'life-knowledge-empty');
+      return;
+    }
+    var dos = Array.isArray(data.dos) ? data.dos : [];
+    var donts = Array.isArray(data.donts) ? data.donts : [];
+    function listHTML(items, icon) {
+      if (!items.length) return '<p class="life-muted">暂无条目。</p>';
+      return '<ul>' + items.map(function (item) {
+        return '<li><span class="life-etiquette-icon" aria-hidden="true">' + icon + '</span><span>' + esc(item) + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    etiquetteGrid.innerHTML =
+      '<section class="card life-etiquette is-do" aria-labelledby="etiDoTitle">' +
+        '<h3 id="etiDoTitle"><span class="life-etiquette-icon" aria-hidden="true">✓</span>可以做</h3>' +
+        listHTML(dos, '✓') +
+      '</section>' +
+      '<section class="card life-etiquette is-dont" aria-labelledby="etiDontTitle">' +
+        '<h3 id="etiDontTitle"><span class="life-etiquette-icon" aria-hidden="true">✗</span>不要做</h3>' +
+        listHTML(donts, '✗') +
+      '</section>';
+  }
+
+  /* ================= 3. 法规标准时间线 ================= */
+
+  function renderTimeline() {
+    if (!timelineList) return;
+    var list = knowledge && Array.isArray(knowledge.timeline) ? knowledge.timeline : null;
+    if (!list) {
+      timelineList.innerHTML = '<li class="life-empty">常识数据未加载，请检查 life-data.js 是否已正确引入。</li>';
+      return;
+    }
+    if (!list.length) {
+      timelineList.innerHTML = '<li class="life-empty">暂无法规标准条目。</li>';
+      return;
+    }
+    var sorted = list.map(function (item, index) {
+      return { item: item || {}, index: index };
+    }).sort(function (a, b) {
+      var ya = parseInt(a.item.year, 10);
+      var yb = parseInt(b.item.year, 10);
+      if (isNaN(ya)) ya = 9999;
+      if (isNaN(yb)) yb = 9999;
+      if (ya !== yb) return ya - yb;
+      return a.index - b.index;
+    });
+
+    timelineList.innerHTML = sorted.map(function (entry) {
+      var item = entry.item;
+      var year = item.year != null ? String(item.year) : '—';
+      var name = item.name != null ? String(item.name) : '未命名标准';
+      var status = item.status != null ? String(item.status) : '';
+      var note = item.note != null ? String(item.note) : '';
+      var abolished = /废止/.test(status);
+      var current = /现行/.test(status);
+      var lag = /MZ\/T\s*266/i.test(name) || /引用标准滞后/.test(note);
+      var dateMatch = note.match(/(\d{4}-\d{2}-\d{2})\s*废止/);
+      var abolishedDate = abolished && dateMatch ? dateMatch[1] : '';
+
+      var statusBadge = '';
+      if (abolished) statusBadge = '<span class="life-status is-abolished">废止</span>';
+      else if (current) statusBadge = '<span class="life-status is-current">现行</span>';
+      else if (status) statusBadge = '<span class="life-status">' + esc(status) + '</span>';
+
+      var lagBadge = lag
+        ? '<span class="life-status is-lag">引用标准滞后，编码口径以 GF 0019—2018 为准</span>'
+        : '';
+      var dateHTML = abolishedDate
+        ? '<span class="life-timeline-date">废止时间：' + esc(abolishedDate) + '</span>'
+        : '';
+
+      return '<li class="life-timeline-item' + (abolished ? ' is-abolished' : '') + '">' +
+        '<div class="life-timeline-head">' +
+          '<span class="life-timeline-year">' + esc(year) + '</span>' +
+          statusBadge +
+          lagBadge +
+          dateHTML +
+        '</div>' +
+        '<p class="life-timeline-title">' + esc(name) + '</p>' +
+        '<p class="life-timeline-desc"><span class="life-timeline-label">与本板块关系：</span>' + esc(note) + '</p>' +
+      '</li>';
+    }).join('');
+  }
+
+  /* ================= 4. 自检清单 ================= */
+
+  function normalizeChecklist(value, items) {
+    var checked = {};
+    function add(v) {
+      if (typeof v === 'number') {
+        if (v >= 0 && v < items.length) checked[String(v)] = true;
+        return;
+      }
+      if (typeof v === 'string') {
+        if (/^\d+$/.test(v)) {
+          var idx = Number(v);
+          if (idx >= 0 && idx < items.length) checked[String(idx)] = true;
+          return;
+        }
+        items.forEach(function (item, i) {
+          if (item && item.text === v) checked[String(i)] = true;
+        });
+      }
+    }
+    if (Array.isArray(value)) {
+      value.forEach(function (v, i) {
+        if (v === true) checked[String(i)] = true;
+        else add(v);
+      });
+    } else if (value && typeof value === 'object') {
+      if (Array.isArray(value.checked)) return normalizeChecklist(value.checked, items);
+      Object.keys(value).forEach(function (k) {
+        if (value[k]) add(k);
+      });
+    }
+    return checked;
+  }
+
+  function checkedCount() {
+    var count = 0;
+    Object.keys(checkedState).forEach(function (k) {
+      if (checkedState[k]) count++;
+    });
+    return count;
+  }
+
+  function updateChecklistUI() {
+    var total = checklistData.length;
+    var count = checkedCount();
+    if (checkCount) checkCount.textContent = count + '/' + total;
+    if (checkSummary) {
+      checkSummary.setAttribute('aria-label', '已满足 ' + count + '/' + total);
+    }
+    if (checkTrack) {
+      checkTrack.setAttribute('aria-valuemax', String(total));
+      checkTrack.setAttribute('aria-valuenow', String(count));
+    }
+    if (checkFill) {
+      checkFill.style.width = (total ? Math.round(count / total * 100) : 0) + '%';
+    }
+    if (checkStatus) {
+      if (!checkStatus.textContent) {
+        /* 保留重置/状态提示，不覆盖 */
+      }
+    }
+  }
+
+  function renderChecklist() {
+    if (!checklistItems) return;
+    var list = knowledge && Array.isArray(knowledge.checklist) ? knowledge.checklist : null;
+    if (!list) {
+      emptyBlock(checklistItems, '常识数据未加载，请检查 life-data.js 是否已正确引入。');
+      if (checkTotalHead) checkTotalHead.textContent = '—';
+      updateChecklistUI();
+      return;
+    }
+    checklistData = list.slice();
+    if (checkTotalHead) checkTotalHead.textContent = String(checklistData.length);
+    checkedState = normalizeChecklist(readStore('checklist', {}), checklistData);
+    if (!checklistData.length) {
+      emptyBlock(checklistItems, '暂无自检条目。');
+      updateChecklistUI();
+      return;
+    }
+    checklistItems.innerHTML = checklistData.map(function (item, i) {
+      var text = item && item.text != null ? item.text : '';
+      var tip = item && item.tip != null ? item.tip : '';
+      var checked = !!checkedState[String(i)];
+      return '<li>' +
+        '<label class="life-check-item">' +
+          '<input type="checkbox" data-check-index="' + i + '"' + (checked ? ' checked' : '') + '>' +
+          '<span class="life-check-text">' + esc(text) +
+            (tip ? '<span class="life-check-hint">' + esc(tip) + '</span>' : '') +
+          '</span>' +
+        '</label>' +
+      '</li>';
+    }).join('');
+
+    Array.prototype.slice.call(checklistItems.querySelectorAll('input[type="checkbox"]')).forEach(function (box) {
+      box.addEventListener('change', function () {
+        var idx = box.getAttribute('data-check-index');
+        if (!idx && idx !== '0') return;
+        if (box.checked) checkedState[idx] = true;
+        else delete checkedState[idx];
+        writeStore('checklist', checkedState);
+        updateChecklistUI();
+        if (checkStatus) checkStatus.textContent = '';
+      });
+    });
+    updateChecklistUI();
+  }
+
+  function showResetConfirm() {
+    if (!resetConfirm || !resetChecklistBtn) return;
+    resetConfirm.hidden = false;
+    resetChecklistBtn.hidden = true;
+    if (checkStatus) checkStatus.textContent = '';
+    if (confirmResetBtn) {
+      try { confirmResetBtn.focus(); } catch (e) {}
+    }
+  }
+
+  function hideResetConfirm(restoreFocus) {
+    if (!resetConfirm || !resetChecklistBtn) return;
+    resetConfirm.hidden = true;
+    resetChecklistBtn.hidden = false;
+    if (restoreFocus) {
+      try { resetChecklistBtn.focus(); } catch (e) {}
+    }
+  }
+
+  function confirmResetChecklist() {
+    checkedState = {};
+    writeStore('checklist', {});
+    if (checklistItems) {
+      Array.prototype.slice.call(checklistItems.querySelectorAll('input[type="checkbox"]')).forEach(function (box) {
+        box.checked = false;
+      });
+    }
+    updateChecklistUI();
+    hideResetConfirm(true);
+    if (checkStatus) checkStatus.textContent = '已重置自检清单，全部项目恢复为未满足。';
+  }
+
+  /* ================= 5. 术语表 ================= */
+
+  function pinyinKey(text) {
+    var MAP = window.PINYIN_MAP || null;
+    var chars = (typeof Array.from === 'function') ? Array.from(String(text || '')) : String(text || '').split('');
+    var parts = [];
+    chars.forEach(function (ch) {
+      var py = MAP ? MAP[ch] : '';
+      if (py) {
+        var s = String(py).toLowerCase();
+        var toneMatch = s.match(/[0-9]/);
+        parts.push(s.replace(/[0-9]/g, '') + (toneMatch ? toneMatch[0] : '5'));
+      } else {
+        parts.push(ch);
+      }
+    });
+    return parts.join(' ');
+  }
+
+  function renderGlossary() {
+    if (!glossaryList) return;
+    var list = knowledge && Array.isArray(knowledge.glossary) ? knowledge.glossary : null;
+    if (!list) {
+      emptyBlock(glossaryList, '常识数据未加载，请检查 life-data.js 是否已正确引入。', 'life-knowledge-empty');
+      if (glossaryNav) glossaryNav.innerHTML = '';
+      return;
+    }
+    if (!list.length) {
+      emptyBlock(glossaryList, '暂无术语条目。', 'life-knowledge-empty');
+      if (glossaryNav) glossaryNav.innerHTML = '';
+      return;
+    }
+    var sorted = list.map(function (item, index) {
+      var term = item && item.term != null ? String(item.term) : '';
+      return {
+        item: item || {},
+        index: index,
+        term: term,
+        key: pinyinKey(term)
+      };
+    }).sort(function (a, b) {
+      if (a.key < b.key) return -1;
+      if (a.key > b.key) return 1;
+      if (a.term < b.term) return -1;
+      if (a.term > b.term) return 1;
+      return a.index - b.index;
+    });
+
+    glossaryNav.innerHTML = sorted.map(function (entry, i) {
+      return '<a href="#term-' + (i + 1) + '">' + esc(entry.term || ('术语 ' + (i + 1))) + '</a>';
+    }).join('');
+
+    glossaryList.innerHTML = sorted.map(function (entry, i) {
+      var term = entry.term || ('术语 ' + (i + 1));
+      var desc = entry.item && entry.item.desc != null ? entry.item.desc : '';
+      return '<div class="life-glossary-item" id="term-' + (i + 1) + '">' +
+        '<dt>' + esc(term) + '</dt>' +
+        '<dd>' + esc(desc) + '</dd>' +
+      '</div>';
+    }).join('');
+  }
+
+  function focusGlossaryHash() {
+    var hash = window.location.hash || '';
+    if (hash.indexOf('#term-') !== 0) return;
+    var target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    try { target.scrollIntoView({ block: 'start' }); } catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
+  }
+
+  /* ================= 6. FAQ ================= */
+
+  function renderFaq() {
+    if (!faqList) return;
+    var list = knowledge && Array.isArray(knowledge.faq) ? knowledge.faq : null;
+    if (!list) {
+      emptyBlock(faqList, '常识数据未加载，请检查 life-data.js 是否已正确引入。');
+      return;
+    }
+    if (!list.length) {
+      emptyBlock(faqList, '暂无常见问题。');
+      return;
+    }
+    faqList.innerHTML = list.map(function (item) {
+      var q = item && item.q != null ? item.q : '';
+      var a = item && item.a != null ? item.a : '';
+      return '<details class="life-details">' +
+        '<summary>' + esc(q) + '</summary>' +
+        '<div class="life-details-body"><p>' + esc(a) + '</p></div>' +
+      '</details>';
+    }).join('');
+  }
+
+  /* ================= 事件与初始化 ================= */
+
+  if (resetChecklistBtn) resetChecklistBtn.addEventListener('click', showResetConfirm);
+  if (confirmResetBtn) confirmResetBtn.addEventListener('click', confirmResetChecklist);
+  if (cancelResetBtn) {
+    cancelResetBtn.addEventListener('click', function () {
+      hideResetConfirm(true);
+    });
+  }
+  window.addEventListener('hashchange', focusGlossaryHash);
+
+  renderMyths();
+  renderEtiquette();
+  renderTimeline();
+  renderChecklist();
+  renderGlossary();
+  renderFaq();
+  focusGlossaryHash();
+
+})();
+</script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

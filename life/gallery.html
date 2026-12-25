@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生活中的盲文 · 国家通用盲文</title>
+<meta name="description" content="生活中的盲文：浏览真实场景里的盲文与触觉标识，拍照识别印刷文字生成盲文，了解盲道科普。">
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="css/life.css">
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+<style>
+  .scene-dialog { width: min(960px, calc(100vw - 32px)); }
+  .scene-dialog .rg-dialog-head { align-items: flex-start; }
+  .scene-author-row { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; color: var(--muted); font-size: 12.5px; }
+  .scene-author-row b { color: var(--ink); font-size: 14px; }
+  .scene-author-row .scene-group-tag { margin-left: auto; padding: 2px 9px; border: 1px solid var(--line-soft); border-radius: 999px; font-size: 11px; }
+  .scene-dialog .rg-intro-card p + p { margin-top: 8px; }
+  .guide-diagram-card svg text { font-family: var(--sans); }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="国家通用盲文首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>TOUCH · READ · WRITE</small></span>
+    </a>
+    <nav class="nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="gallery.html" class="active" aria-current="page">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap life-main life-home">
+  <section class="life-hero" aria-labelledby="lifeTitle">
+    <span class="life-hero-deco" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
+    <h1 id="lifeTitle">生活中的盲文</h1>
+    <p class="lead">在电梯、楼梯、公交站和日常用品上，盲文与触觉标识一直在默默指路。看看大家分享的真实场景，也可以拍下身边的印刷文字，一键生成盲文。</p>
+    <div class="life-hero-actions">
+      <a class="btn light" href="ocr.html">拍照识别文字</a>
+      <a class="btn outline" href="#scenes">浏览生活场景</a>
+      <a class="btn outline" href="#guide">了解盲道</a>
+    </div>
+    <div class="life-hero-stats" id="heroStats"></div>
+  </section>
+
+  <a class="photo-cta" href="ocr.html" aria-label="前往拍照识别页面">
+    <div class="photo-cta-left">
+      <div class="photo-cta-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.3-2h4.4L15.5 6h2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+      </div>
+      <div>
+        <h2>拍照识别</h2>
+        <p>拍下图片里的印刷文字，自动识别并生成盲文点位，也可以直接手动输入。</p>
+      </div>
+    </div>
+    <span class="go">去拍照 →</span>
+  </a>
+
+  <section id="scenes" aria-labelledby="scenesTitle">
+    <div class="scene-head">
+      <div class="scene-head-title">
+        <h2 id="scenesTitle">生活中的场景</h2>
+        <span class="scene-note">已收录展示</span>
+      </div>
+      <div class="scene-head-actions">
+        <div class="scene-search" id="sceneSearchWrap">
+          <input type="search" id="sceneSearch" placeholder="搜索场景、介绍或分享者…" aria-label="搜索生活场景">
+          <span class="search-ico" aria-hidden="true">⌕</span>
+          <button type="button" class="search-clear" id="sceneSearchClear" aria-label="清空搜索">×</button>
+        </div>
+        <button type="button" class="btn small" id="publishBtn">分享我的发现</button>
+      </div>
+    </div>
+    <div class="cat-chips" id="catChips" role="group" aria-label="场景分类"></div>
+    <p class="scene-desc" id="sceneDesc"></p>
+    <div class="scene-grid" id="sceneGrid" aria-live="polite"></div>
+    <div class="my-posts-wrap" id="myPostsWrap" hidden>
+      <h3>我的分享</h3>
+      <div class="my-posts-grid" id="myPostsGrid"></div>
+    </div>
+  </section>
+
+  <section class="guide-section" id="guide" aria-labelledby="guideTitle">
+    <div class="scene-head">
+      <div class="scene-head-title">
+        <h2 id="guideTitle">盲道科普</h2>
+        <span class="scene-note">独立科普</span>
+      </div>
+    </div>
+    <div class="guide-hero" id="guideHero"></div>
+    <div class="guide-diagram" aria-label="盲道示意图">
+      <div class="guide-diagram-card">
+        <svg viewBox="0 0 260 120" role="img" aria-label="行进盲道示意图：条形凸起">
+          <rect width="260" height="120" fill="#e9c34c"/>
+          <g fill="#f7dc78" stroke="#b98f22" stroke-width="1.4">
+            <rect x="28" y="16" width="18" height="88" rx="8"/>
+            <rect x="68" y="16" width="18" height="88" rx="8"/>
+            <rect x="108" y="16" width="18" height="88" rx="8"/>
+            <rect x="148" y="16" width="18" height="88" rx="8"/>
+            <rect x="188" y="16" width="18" height="88" rx="8"/>
+          </g>
+          <path d="M28 8h196" stroke="#6b4d0e" stroke-width="2" stroke-dasharray="5 6" opacity=".55"/>
+        </svg>
+        <h4>行进盲道 · 条形凸起</h4>
+        <p>平行长条表示“沿这个方向直行”，脚底或盲杖能感知条纹方向。</p>
+      </div>
+      <div class="guide-diagram-card">
+        <svg viewBox="0 0 260 120" role="img" aria-label="提示盲道示意图：圆点凸起">
+          <rect width="260" height="120" fill="#e9c34c"/>
+          <g fill="#f7dc78" stroke="#b98f22" stroke-width="1.4">
+            <circle cx="38" cy="30" r="9"/><circle cx="84" cy="30" r="9"/><circle cx="130" cy="30" r="9"/><circle cx="176" cy="30" r="9"/><circle cx="222" cy="30" r="9"/>
+            <circle cx="38" cy="62" r="9"/><circle cx="84" cy="62" r="9"/><circle cx="130" cy="62" r="9"/><circle cx="176" cy="62" r="9"/><circle cx="222" cy="62" r="9"/>
+            <circle cx="38" cy="94" r="9"/><circle cx="84" cy="94" r="9"/><circle cx="130" cy="94" r="9"/><circle cx="176" cy="94" r="9"/><circle cx="222" cy="94" r="9"/>
+          </g>
+        </svg>
+        <h4>提示盲道 · 圆点凸起</h4>
+        <p>圆点表示“注意，前方需要停步、转弯或遇到出入口、台阶、障碍物”。</p>
+      </div>
+    </div>
+    <div class="guide-science-grid" id="guideScience"></div>
+  </section>
+</main>
+
+<dialog class="rg-dialog scene-dialog" id="catDialog" aria-labelledby="catDialogTitle">
+  <div class="rg-dialog-head">
+    <div>
+      <h2 id="catDialogTitle">场景详情</h2>
+      <p class="rg-dialog-sub" id="catDialogSub"></p>
+    </div>
+    <button type="button" class="rg-close" id="catDialogClose" aria-label="关闭详情">×</button>
+  </div>
+  <div class="rg-dialog-body" id="catDialogBody"></div>
+</dialog>
+
+<dialog class="rg-dialog forum-narrow" id="postDialog" aria-labelledby="postDialogTitle">
+  <div class="rg-dialog-head">
+    <div>
+      <h2 id="postDialogTitle">分享详情</h2>
+      <p class="rg-dialog-sub" id="postDialogSub"></p>
+    </div>
+    <button type="button" class="rg-close" id="postDialogClose" aria-label="关闭详情">×</button>
+  </div>
+  <div class="rg-dialog-body" id="postDialogBody"></div>
+</dialog>
+
+<dialog class="rg-dialog forum-narrow" id="publishDialog" aria-labelledby="publishTitle">
+  <div class="rg-dialog-head">
+    <div>
+      <h2 id="publishTitle">分享我的发现</h2>
+      <p class="rg-dialog-sub">图片会压缩后保存在当前浏览器。</p>
+    </div>
+    <button type="button" class="rg-close" id="publishClose" aria-label="关闭分享">×</button>
+  </div>
+  <div class="rg-dialog-body">
+    <form id="publishForm" class="forum-form" novalidate>
+      <label class="forum-field">
+        <span>标题</span>
+        <input type="text" id="postTitle" maxlength="40" placeholder="例如：机场电梯里的盲文标识" required>
+      </label>
+      <label class="forum-field">
+        <span>场景分类</span>
+        <select id="postCategory"></select>
+      </label>
+      <label class="forum-field">
+        <span>简单介绍</span>
+        <textarea id="postIntro" rows="3" maxlength="400" placeholder="这是什么场景？在哪里拍到的？"></textarea>
+      </label>
+      <label class="forum-field">
+        <span>图片（最多 9 张）</span>
+        <input type="file" id="postImages" accept="image/*" multiple>
+      </label>
+      <div class="forum-preview" id="postPreview" hidden></div>
+      <p class="forum-msg" id="publishMsg" role="alert"></p>
+      <div class="forum-form-actions">
+        <button type="button" class="btn ghost" id="publishCancel">取消</button>
+        <button type="submit" class="btn" id="publishSubmit">发布</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>生活中的盲文 · 实景分享与拍照识别</div>
+    <div>内容依据《国家通用盲文方案》（GF 0019—2018）</div>
+  </div>
+</footer>
+
+<script src="js/gallery-data.js"></script>
+<script src="js/forum-local.js"></script>
+<script>
+(function () {
+  'use strict';
+  var data = window.GALLERY_DATA || { categories: [], groups: [] };
+  var Forum = window.LifeForum;
+  Forum.init();
+  var groups = data.groups || [{ id: 'all', name: '全部', desc: '' }];
+  var scenes = data.categories.filter(function (c) { return !c.guide; });
+  var guide = data.categories.find(function (c) { return c.id === 'guide'; });
+  var mock = Forum.mockUsers || [];
+  var authors = {
+    bus: { name: '周舟', time: '3 小时前' },
+    sanitary: { name: '许宁', time: '5 小时前' },
+    restroom: { name: '苏禾', time: '7 小时前' },
+    map: { name: '顾南', time: '9 小时前' },
+    stairs: { name: '叶青', time: '12 小时前' },
+    elevator: { name: '林晓', time: '1 天前' },
+    medicine: { name: '陆遥', time: '2 天前' },
+    train: { name: '沈知', time: '3 天前' }
+  };
+  var activeGroup = 'all';
+  var query = '';
+  var pendingImages = [];
+  var PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><rect width="480" height="300" fill="#e8e5db"/><text x="240" y="158" text-anchor="middle" font-size="16" fill="#868c93">图片暂不可用</text></svg>');
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function authorInfo(cat) {
+    var a = authors[cat.id] || { name: '生活观察者', time: '近日' };
+    var u = mock.find(function (x) { return x.name === a.name; }) || { color: '#b5762f' };
+    return { name: a.name, time: a.time, color: u.color || '#b5762f' };
+  }
+  function paragraphs(text) {
+    return String(text || '').split(/\n\n+/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function showDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute('open', '');
+  }
+  function hideDialog(dlg) {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+    else dlg.removeAttribute('open');
+  }
+
+  /* ---------- 顶部数据 ---------- */
+  function renderHeroStats() {
+    var images = scenes.reduce(function (n, c) { return n + (c.images ? c.images.length : 0); }, 0);
+    var el = document.getElementById('heroStats');
+    if (!el) return;
+    el.innerHTML =
+      '<div><b>' + scenes.length + '</b><span>收录场景</span></div>' +
+      '<div><b>' + (mock.length || 12) + '</b><span>分享用户</span></div>' +
+      '<div><b>' + images + '</b><span>实景图片</span></div>' +
+      '<div><b>' + (guide && guide.science ? guide.science.length : 5) + '</b><span>盲道科普</span></div>';
+  }
+
+  /* ---------- 分类筛选与搜索 ---------- */
+  function renderChips() {
+    var host = document.getElementById('catChips');
+    if (!host) return;
+    host.innerHTML = groups.map(function (g) {
+      return '<button type="button" class="cat-chip' + (g.id === activeGroup ? ' is-active' : '') + '" data-group="' + esc(g.id) + '" aria-pressed="' + (g.id === activeGroup ? 'true' : 'false') + '">' + esc(g.name) + '</button>';
+    }).join('');
+    host.querySelectorAll('.cat-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeGroup = btn.getAttribute('data-group');
+        renderChips();
+        renderScenes();
+      });
+    });
+  }
+
+  function currentGroup() {
+    return groups.find(function (g) { return g.id === activeGroup; }) || groups[0];
+  }
+
+  function renderScenes() {
+    var grid = document.getElementById('sceneGrid');
+    var desc = document.getElementById('sceneDesc');
+    if (!grid) return;
+    var q = query.trim().toLowerCase();
+    var list = scenes.filter(function (c) {
+      var a = authorInfo(c);
+      if (activeGroup !== 'all' && c.group !== activeGroup) return false;
+      if (!q) return true;
+      var hay = [c.name, c.group, c.intro, a.name].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    var g = currentGroup();
+    if (desc) desc.textContent = (g.desc || '') + ' 当前显示 ' + list.length + ' 个场景。';
+    if (!list.length) {
+      grid.innerHTML = '<div class="scene-empty">没有找到匹配的场景，换个关键词或分类试试。</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (c) {
+      var a = authorInfo(c);
+      var liked = Forum.isLiked('cat:' + c.id);
+      var faved = Forum.isFavorite('cat:' + c.id);
+      var comments = Forum.getCommentCount('cat:' + c.id);
+      var likes = Forum.getLikeCount('cat:' + c.id);
+      var cover = (c.images && c.images[0]) || (c.cover || '') || PLACEHOLDER;
+      var excerpt = String(c.intro || '').replace(/\n+/g, ' ').slice(0, 62);
+      return '<button type="button" class="scene-card" data-scene-id="' + esc(c.id) + '" aria-label="查看场景：' + esc(c.name) + '">' +
+        '<span class="scene-card-media">' +
+          '<img src="' + esc(cover) + '" alt="' + esc(c.name) + ' 实景图片" width="480" height="300" loading="lazy" decoding="async">' +
+          '<span class="scene-badge">' + esc(c.group || '生活场景') + '</span>' +
+          (c.mistakes && c.mistakes.length ? '<span class="scene-badge warn" style="left:auto;right:10px">含错误案例</span>' : '') +
+          (faved ? '<span class="scene-badge fav"' + (c.mistakes && c.mistakes.length ? ' style="top:38px"' : '') + '>已收藏</span>' : '') +
+        '</span>' +
+        '<span class="scene-card-body">' +
+          '<span class="scene-card-top"><span class="scene-card-title">' + esc(c.name) + '</span><span class="scene-card-group">' + (c.images ? c.images.length : 0) + ' 张</span></span>' +
+          '<span class="scene-card-text">' + esc(excerpt) + (String(c.intro || '').length > 62 ? '…' : '') + '</span>' +
+          '<span class="scene-author"><span class="forum-avatar forum-avatar-xs" style="background:' + esc(a.color) + '">' + esc(a.name.charAt(0)) + '</span><b>' + esc(a.name) + '</b><span>分享 · ' + esc(a.time) + '</span></span>' +
+          '<span class="scene-stats"><span>' + (liked ? '已赞' : '赞') + ' <b>' + likes + '</b></span><span>评论 <b>' + comments + '</b></span><span style="margin-left:auto">查看详情 →</span></span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    grid.querySelectorAll('.scene-card').forEach(function (btn) {
+      btn.addEventListener('click', function () { openCategory(btn.getAttribute('data-scene-id')); });
+    });
+  }
+
+  /* ---------- 场景详情 ---------- */
+  function openCategory(id) {
+    var cat = data.categories.find(function (c) { return c.id === id; });
+    if (!cat) return;
+    var a = authorInfo(cat);
+    var titleEl = document.getElementById('catDialogTitle');
+    var subEl = document.getElementById('catDialogSub');
+    var bodyEl = document.getElementById('catDialogBody');
+    titleEl.textContent = cat.name;
+    subEl.textContent = a.name + ' 分享 · ' + a.time + ' · ' + (cat.group || '生活场景');
+    var imgs = cat.images || [];
+    var photoHTML = imgs.map(function (src, i) {
+      return '<figure class="rg-photo"><img src="' + esc(src) + '" alt="' + esc(cat.name) + ' 实景图 ' + (i + 1) + '" width="640" height="480" loading="lazy" decoding="async"><figcaption>' + esc(cat.name) + ' · 图 ' + (i + 1) + ' / ' + imgs.length + '</figcaption></figure>';
+    }).join('');
+    var mistakeHTML = '';
+    if (cat.mistakes && cat.mistakes.length) {
+      mistakeHTML = '<h3 class="rg-section-title">生活中的错误</h3>' + cat.mistakes.map(function (m) {
+        return '<div class="rg-mistake"><div class="rg-mistake-img"><img src="' + esc(m.image) + '" alt="' + esc(m.title) + '" width="640" height="480" loading="lazy" decoding="async"></div><div class="rg-mistake-text"><span class="rg-mistake-badge">错误案例</span><h4>' + esc(m.title) + '</h4><p>' + esc(m.text) + '</p></div></div>';
+      }).join('');
+    }
+    bodyEl.innerHTML =
+      '<div class="scene-author-row"><span class="forum-avatar forum-avatar-sm" style="background:' + esc(a.color) + '">' + esc(a.name.charAt(0)) + '</span><b>' + esc(a.name) + '</b><span>分享于 ' + esc(a.time) + '</span><span class="scene-group-tag">' + esc(cat.group || '生活场景') + '</span></div>' +
+      '<div class="rg-intro-card"><h3>场景介绍</h3>' + paragraphs(cat.intro) + '</div>' +
+      '<h3 class="rg-section-title">实景图片 <span>' + imgs.length + ' 张</span></h3>' +
+      '<div class="rg-photo-grid' + (imgs.length === 1 ? ' is-single' : '') + '">' + photoHTML + '</div>' +
+      mistakeHTML +
+      '<div id="catSocial"></div>';
+    showDialog(document.getElementById('catDialog'));
+    var host = document.getElementById('catSocial');
+    if (host) Forum.mountSocial(host, 'cat:' + cat.id, { onChange: renderScenes });
+  }
+
+  /* ---------- 我的分享 ---------- */
+  function renderMyPosts() {
+    var wrap = document.getElementById('myPostsWrap');
+    var grid = document.getElementById('myPostsGrid');
+    if (!wrap || !grid) return;
+    var posts = Forum.getMyPosts();
+    if (!posts.length) { wrap.hidden = true; grid.innerHTML = ''; return; }
+    wrap.hidden = false;
+    grid.innerHTML = posts.map(function (p) {
+      return '<div class="my-post-card"><div><b>' + esc(p.title) + '</b><span>' + esc(p.categoryName || '其他') + ' · ' + esc(Forum.formatTime(p.createdAt)) + '</span></div><button type="button" class="btn small ghost" data-view-post="' + esc(p.id) + '">查看</button></div>';
+    }).join('');
+    grid.querySelectorAll('[data-view-post]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openPost(btn.getAttribute('data-view-post')); });
+    });
+  }
+
+  function openPost(id) {
+    var post = Forum.getPost(id);
+    if (!post) return;
+    var own = post.authorId === Forum.getUser().id;
+    var titleEl = document.getElementById('postDialogTitle');
+    var subEl = document.getElementById('postDialogSub');
+    var bodyEl = document.getElementById('postDialogBody');
+    titleEl.textContent = post.title;
+    subEl.textContent = post.authorName + ' · ' + Forum.formatTime(post.createdAt) + ' · ' + (post.categoryName || '其他');
+    bodyEl.innerHTML =
+      '<div class="rg-intro-card"><h3>分享介绍</h3><p>' + esc(post.intro || '作者没有填写介绍。') + '</p></div>' +
+      '<h3 class="rg-section-title">实景图片 <span>' + post.images.length + ' 张</span></h3>' +
+      '<div class="rg-photo-grid' + (post.images.length === 1 ? ' is-single' : '') + '" id="postPhotoGrid"><div class="scene-empty">图片加载中…</div></div>' +
+      '<div id="postSocial"></div>' +
+      (own ? '<p style="margin:12px 0 0"><button type="button" class="btn small ghost forum-danger" id="deletePostBtn">删除这条分享</button></p>' : '');
+    showDialog(document.getElementById('postDialog'));
+    Forum.resolvePostImages(post).then(function (srcs) {
+      var grid = document.getElementById('postPhotoGrid');
+      if (!grid) return;
+      grid.innerHTML = srcs.map(function (src, i) {
+        return '<figure class="rg-photo"><img src="' + esc(src || PLACEHOLDER) + '" alt="' + esc(post.title) + ' 实景图 ' + (i + 1) + '" width="640" height="480" loading="lazy" decoding="async"><figcaption>' + esc(post.title) + ' · 图 ' + (i + 1) + ' / ' + srcs.length + '</figcaption></figure>';
+      }).join('');
+    });
+    var socialHost = document.getElementById('postSocial');
+    if (socialHost) Forum.mountSocial(socialHost, 'post:' + post.id, { onChange: function () { renderMyPosts(); renderScenes(); } });
+    var delBtn = document.getElementById('deletePostBtn');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (!window.confirm('确定删除这条分享吗？图片也会从本地删除。')) return;
+        Forum.deletePost(post.id).then(function (ok) {
+          if (ok) { hideDialog(document.getElementById('postDialog')); renderMyPosts(); }
+        });
+      });
+    }
+  }
+
+  /* ---------- 发布 ---------- */
+  function initCategorySelect() {
+    var sel = document.getElementById('postCategory');
+    if (!sel) return;
+    sel.innerHTML = scenes.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + '（' + esc(c.group || '生活场景') + '）</option>';
+    }).join('');
+  }
+  function renderPreview() {
+    var wrap = document.getElementById('postPreview');
+    if (!wrap) return;
+    wrap.hidden = !pendingImages.length;
+    wrap.innerHTML = pendingImages.map(function (src, i) {
+      return '<div class="forum-preview-item"><img src="' + esc(src) + '" alt="待发布图片 ' + (i + 1) + '" width="320" height="240"><button type="button" data-remove="' + i + '" aria-label="移除第 ' + (i + 1) + ' 张图片">×</button></div>';
+    }).join('');
+    wrap.querySelectorAll('[data-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pendingImages.splice(parseInt(btn.getAttribute('data-remove'), 10), 1);
+        renderPreview();
+      });
+    });
+  }
+  function openPublish() {
+    var form = document.getElementById('publishForm');
+    if (form) form.reset();
+    pendingImages = [];
+    renderPreview();
+    var msg = document.getElementById('publishMsg');
+    if (msg) msg.textContent = '';
+    var btn = document.getElementById('publishSubmit');
+    if (btn) { btn.disabled = false; btn.textContent = '发布'; }
+    initCategorySelect();
+    showDialog(document.getElementById('publishDialog'));
+    var title = document.getElementById('postTitle');
+    if (title) title.focus();
+  }
+
+  /* ---------- 盲道科普 ---------- */
+  function renderGuide() {
+    if (!guide) return;
+    var hero = document.getElementById('guideHero');
+    if (hero) {
+      var img = (guide.images && guide.images[0]) || '';
+      hero.innerHTML = '<div class="guide-hero-text"><h2>脚下的路，也有“提示语”</h2>' + paragraphs(guide.intro) + '</div>' +
+        '<div class="guide-hero-img">' + (img ? '<img src="' + esc(img) + '" alt="盲道实景" width="640" height="480" loading="lazy" decoding="async">' : '') + '</div>';
+    }
+    var science = document.getElementById('guideScience');
+    if (science) {
+      science.innerHTML = (guide.science || []).map(function (s) {
+        return '<div class="guide-science-card"><b>' + esc(s.title) + '</b><p>' + esc(s.text) + '</p></div>';
+      }).join('');
+    }
+  }
+
+  /* ---------- 绑定事件 ---------- */
+  var searchInput = document.getElementById('sceneSearch');
+  var searchWrap = document.getElementById('sceneSearchWrap');
+  var clearBtn = document.getElementById('sceneSearchClear');
+  function syncSearchState() {
+    if (searchWrap) searchWrap.classList.toggle('has-value', !!query);
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      query = searchInput.value || '';
+      syncSearchState();
+      renderScenes();
+    });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function () {
+      query = '';
+      if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+      syncSearchState();
+      renderScenes();
+    });
+  }
+  var publishBtn = document.getElementById('publishBtn');
+  if (publishBtn) publishBtn.addEventListener('click', openPublish);
+  var publishClose = document.getElementById('publishClose');
+  if (publishClose) publishClose.addEventListener('click', function () { hideDialog(document.getElementById('publishDialog')); });
+  var publishCancel = document.getElementById('publishCancel');
+  if (publishCancel) publishCancel.addEventListener('click', function () { hideDialog(document.getElementById('publishDialog')); });
+  var catClose = document.getElementById('catDialogClose');
+  if (catClose) catClose.addEventListener('click', function () { hideDialog(document.getElementById('catDialog')); });
+  var postClose = document.getElementById('postDialogClose');
+  if (postClose) postClose.addEventListener('click', function () { hideDialog(document.getElementById('postDialog')); });
+  ['catDialog', 'postDialog', 'publishDialog'].forEach(function (id) {
+    var dlg = document.getElementById(id);
+    if (!dlg) return;
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) hideDialog(dlg); });
+  });
+
+  var postImages = document.getElementById('postImages');
+  if (postImages) {
+    postImages.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(postImages.files || []).slice(0, 9);
+      if (!files.length) return;
+      var msg = document.getElementById('publishMsg');
+      if (msg) msg.textContent = '正在压缩图片…';
+      Promise.all(files.map(function (f) { return Forum.compressImage(f, 1400, 0.82).catch(function () { return null; }); })).then(function (arr) {
+        pendingImages = arr.filter(Boolean);
+        postImages.value = '';
+        renderPreview();
+        if (msg) msg.textContent = pendingImages.length ? '' : '图片读取失败，请换一张图片试试。';
+      });
+    });
+  }
+
+  var publishForm = document.getElementById('publishForm');
+  if (publishForm) {
+    publishForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var title = document.getElementById('postTitle').value.trim();
+      var intro = document.getElementById('postIntro').value.trim();
+      var sel = document.getElementById('postCategory');
+      var catId = sel ? sel.value : 'other';
+      var catName = sel && sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.replace(/（.*$/, '') : '其他';
+      var msg = document.getElementById('publishMsg');
+      var btn = document.getElementById('publishSubmit');
+      if (!title) { if (msg) msg.textContent = '请填写标题'; document.getElementById('postTitle').focus(); return; }
+      if (!pendingImages.length) { if (msg) msg.textContent = '请至少选择一张图片'; return; }
+      if (btn) { btn.disabled = true; btn.textContent = '发布中…'; }
+      if (msg) msg.textContent = '';
+      Forum.createPost({ title: title, categoryId: catId, categoryName: catName, intro: intro, images: pendingImages })
+        .then(function (post) {
+          hideDialog(document.getElementById('publishDialog'));
+          renderMyPosts();
+          openPost(post.id);
+        })
+        .catch(function (err) {
+          if (msg) msg.textContent = (err && err.message) || '发布失败，请稍后再试';
+          if (btn) { btn.disabled = false; btn.textContent = '发布'; }
+        });
+    });
+  }
+
+  function openFromHash() {
+    var h = decodeURIComponent(location.hash || '');
+    if (h.indexOf('#cat-') === 0) openCategory(h.slice(5));
+    else if (h.indexOf('#post-') === 0) openPost(h.slice(6));
+    else if (h === '#guide') {
+      var g = document.getElementById('guide');
+      if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  window.addEventListener('hashchange', openFromHash);
+
+  renderHeroStats();
+  renderChips();
+  renderScenes();
+  renderMyPosts();
+  renderGuide();
+  syncSearchState();
+  if (location.hash) setTimeout(openFromHash, 80);
+})();
+</script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

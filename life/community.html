@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生活中的盲文 · 国家通用盲文</title>
+<meta http-equiv="refresh" content="0; url=gallery.html">
+<script>try{window.location.replace('gallery.html');}catch(e){}</script>
+<meta name="description" content="生活中的盲文板块总览：10 个实景图鉴、12 道正误辨析、拍照文字转盲文与无障碍常识。">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="css/life.css">
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<a class="life-skip" href="#main">跳到主内容</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="gallery.html" class="active">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<div class="learn-subnav life-subnav">
+  <div class="wrap">
+    <span class="subnav-label">生活中的盲文</span>
+    <nav class="subnav-links" aria-label="生活板块导航">
+      <a href="community.html" class="on" aria-current="page" hidden>总览</a>
+      <a href="gallery.html" hidden>实景图鉴</a>
+      <a href="quiz.html" hidden>正误辨析</a>
+      <a href="ocr.html">拍照转盲文</a>
+      <a href="knowledge.html" hidden>无障碍常识</a>
+    </nav>
+  </div>
+</div>
+
+<main id="main" class="wrap life-main">
+
+  <!-- ========== Hero：定位 + 本机进度 ========== -->
+  <section class="life-hero" aria-labelledby="lifeTitle">
+    <div>
+      <span class="eyebrow">LIFE · 生活中的盲文</span>
+      <h1 id="lifeTitle">把盲文，放回生活现场。</h1>
+      <p class="lead">
+        盲文不只在课本里。电梯按钮、公交站牌、医院服务台、药品包装与人民币面额，
+        都有它的身影。这个板块用 10 个实景、12 道辨析题和一份无障碍常识清单，
+        带你看懂身边的触觉文字。
+      </p>
+      <div class="life-actions">
+        <a class="btn" href="gallery.html">去看实景图鉴</a>
+        <a class="btn ghost" href="quiz.html">先做正误辨析</a>
+      </div>
+    </div>
+
+    <aside class="ov-progress card life-hero-panel" aria-label="我的生活盲文进度">
+      <div class="pg-head">
+        <span class="eyebrow">PROGRESS</span>
+        <span class="pg-local">本机记录</span>
+      </div>
+      <h2>我的探索进度</h2>
+      <div class="pg-row">
+        <span>图鉴已读</span>
+        <div class="pg-bar" aria-hidden="true"><i id="barRead"></i></div>
+        <b id="pgRead">0 / 10</b>
+      </div>
+      <div class="pg-row">
+        <span>辨析正确率</span>
+        <div class="pg-bar" aria-hidden="true"><i id="barQuiz"></i></div>
+        <b id="pgQuiz">—</b>
+      </div>
+      <div class="pg-row">
+        <span>自检完成</span>
+        <div class="pg-bar" aria-hidden="true"><i id="barCheck"></i></div>
+        <b id="pgCheck">0 / 10</b>
+      </div>
+      <div class="pg-mistakes">
+        <span>错题待复盘</span>
+        <b id="pgMistakes">0 题</b>
+        <a href="quiz.html#mistakes">去复盘 →</a>
+      </div>
+      <p class="pg-note">进度只保存在当前浏览器；换设备或清缓存后会重新计数。</p>
+    </aside>
+  </section>
+
+  <!-- ========== 01 四大模块入口 ========== -->
+  <section class="life-block" aria-labelledby="modulesTitle">
+    <div class="sec-head">
+      <div>
+        <span class="no">01 / 四大模块</span>
+        <h2 id="modulesTitle">先看，再辨，会用，懂礼</h2>
+      </div>
+      <span class="meta">MODULE · 04</span>
+    </div>
+    <p class="life-section-lead">
+      四个入口对应四种能力：认出身边的盲文、辨别常见错误、把印刷文字转成盲文、
+      理解无障碍环境里的基本常识。所有场景短语均为「常见标识语示例（教学用）」。
+    </p>
+    <div class="life-module-grid">
+      <a class="card feature life-module-card" href="gallery.html">
+        <span class="num">01 · 实景图鉴</span>
+        <h3>看懂身边的盲文</h3>
+        <p>电梯、楼梯、公交站牌、医院服务台等 10 个生活场景，逐一拆解印刷文字、拼音、国家通用盲文点位与声调省写原因。</p>
+        <span class="go">进入图鉴 →</span>
+      </a>
+      <a class="card feature life-module-card" href="quiz.html">
+        <span class="num">02 · 正误辨析</span>
+        <h3>12 题，辨清常见误区</h3>
+        <p>覆盖编码规则、内容与安装、实物制作三类；每题即时解析并标注规范出处，错题可单独复盘。</p>
+        <span class="go">开始辨析 →</span>
+      </a>
+      <a class="card feature life-module-card" href="ocr.html">
+        <span class="num">03 · 拍照转盲文</span>
+        <h3>拍下印刷文字，转成盲文</h3>
+        <p>纯前端 OCR 可用时识别图片文字，也可手动输入校对；不识别盲文凸点，生成结果仅作认读参考。</p>
+        <span class="go">去转写 →</span>
+      </a>
+      <a class="card feature life-module-card" href="knowledge.html">
+        <span class="num">04 · 无障碍常识</span>
+        <h3>从知道，到做到</h3>
+        <p>6 条常见误区、助盲礼仪、法规标准时间线、10 项公共场所自检清单与术语 FAQ，一次了解。</p>
+        <span class="go">看常识 →</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ========== 02 今日一图 ========== -->
+  <section class="life-block" aria-labelledby="todayTitle">
+    <div class="sec-head">
+      <div>
+        <span class="no">02 / 今日一图</span>
+        <h2 id="todayTitle">今天，先摸一个场景</h2>
+      </div>
+      <span class="meta">DAILY · SCENE</span>
+    </div>
+    <a class="card life-today life-module-card" id="todayCard" href="gallery.html#elevator" data-scene-id="elevator">
+      <div>
+        <span class="life-module-no" id="todayMeta">出行 · 今日一图</span>
+        <h3 id="todayName">电梯楼层</h3>
+        <p id="todayDesc">按钮、楼层显示与字母数字混排</p>
+        <p class="life-muted life-mono" id="todayPrint">印刷文字：1F 电梯</p>
+        <span class="life-module-link">查看场景详情</span>
+      </div>
+      <div class="life-today-cells life-cells" id="todayCells" aria-hidden="true"></div>
+    </a>
+    <p class="life-muted">按当天日期自动选取一个场景；点击卡片进入图鉴对应条目。</p>
+  </section>
+
+  <!-- ========== 03 学习路径三连 ========== -->
+  <section class="life-block" aria-labelledby="pathTitle">
+    <div class="sec-head">
+      <div>
+        <span class="no">03 / 学习路径</span>
+        <h2 id="pathTitle">从学习规则，到回到生活</h2>
+      </div>
+      <span class="meta">PATH · 03</span>
+    </div>
+    <ol class="life-path">
+      <li class="card life-path-step">
+        <span class="life-step-no">01 · 先学规则</span>
+        <h3>学习盲文</h3>
+        <p>按 GF 0019—2018 十二章读本，从方与点位、声母韵母声调，到拼写、标调、简写、分词连写、数字盲文、字母盲文与附录排列顺序。</p>
+        <a href="../learn/learn.html">去学习盲文 →</a>
+      </li>
+      <li class="card life-path-step">
+        <span class="life-step-no">02 · 看压点过程</span>
+        <h3>盲文 3D 演示</h3>
+        <p>用三维盲文板与盲文笔还原逐方压点、抬板摸读的过程，把静态点位变成可观察的书写动作。</p>
+        <a href="../demo/resources.html">去看 3D 演示 →</a>
+      </li>
+      <li class="card life-path-step">
+        <span class="life-step-no">03 · 回到生活场景</span>
+        <h3>生活实景图鉴</h3>
+        <p>把规则放回电梯、楼梯、站牌与服务台，看看真实标识上的盲文怎么写、为什么这样省写。</p>
+        <a href="gallery.html" hidden>进入生活图鉴 →</a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ========== 04 底部规范说明 ========== -->
+  <section class="life-block-tight" aria-labelledby="basisTitle">
+    <div class="card life-panel">
+      <span class="eyebrow">BASIS · 规范说明</span>
+      <h2 id="basisTitle">编码依据与使用边界</h2>
+      <p>
+        编码依据：<b>GF 0019—2018《国家通用盲文方案》</b>。场景短语为「常见标识语示例（教学用）」，
+        非国家标准规定的固定词表；具体标识制作以现行标准与现场审核为准。
+      </p>
+      <p class="life-note">
+        人民币盲文面额标记、药品包装盲文与触摸导引地图另有专用标准或设计，详见各场景说明；
+        本板块内容仅用于学习交流，不替代专业验收、用药指导或实物鉴定。
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>实景图鉴 10 · 辨析 12 题 · 常识 6 误区</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/data/pinyinMap.js"></script>
+<script src="../assets/data/pinyinToChars.js"></script>
+<script src="../assets/js/braille-util.js"></script>
+<script src="js/life-data.js"></script>
+<script src="js/life-common.js"></script>
+<script src="js/life-braille.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function readStore(name, fallback) {
+    if (window.LifeCommon && typeof window.LifeCommon.get === 'function') {
+      return window.LifeCommon.get(name, fallback);
+    }
+    try {
+      var raw = window.localStorage.getItem('brailleLife.' + name + '.v1');
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function setBar(el, percent) {
+    if (!el) return;
+    var p = Math.max(0, Math.min(100, Number(percent) || 0));
+    el.style.width = p + '%';
+  }
+
+  /* 读取图鉴已读：兼容数组、{id:true}、{ids:[]}、{read:[]} 等形态 */
+  function countRead(value) {
+    var scenes = (window.LIFE_DATA && window.LIFE_DATA.scenes) || [];
+    var known = {};
+    scenes.forEach(function (s) { known[s.id] = true; });
+    var ids = [];
+    function add(id) {
+      if (typeof id !== 'string') return;
+      if (known[id] && ids.indexOf(id) === -1) ids.push(id);
+    }
+    function walk(v) {
+      if (!v) return;
+      if (Array.isArray(v)) {
+        v.forEach(function (item) {
+          if (typeof item === 'string') add(item);
+          else if (item && typeof item === 'object') add(item.id || item.sceneId);
+        });
+        return;
+      }
+      if (typeof v === 'object') {
+        if (Array.isArray(v.ids)) { walk(v.ids); return; }
+        if (Array.isArray(v.read)) { walk(v.read); return; }
+        Object.keys(v).forEach(function (k) {
+          if (v[k]) add(k);
+        });
+      }
+    }
+    walk(value);
+    return ids.length;
+  }
+
+  /* 读取自检：兼容 {itemId:true}、数组、{checked:[]} 等形态 */
+  function countChecklist(value) {
+    var total = (window.LIFE_DATA && window.LIFE_DATA.knowledge &&
+      window.LIFE_DATA.knowledge.checklist) ? window.LIFE_DATA.knowledge.checklist.length : 10;
+    var count = 0;
+    if (!value) return 0;
+    if (Array.isArray(value)) {
+      var seen = {};
+      value.forEach(function (item, i) {
+        if (item === true) { count++; return; }
+        if (item && typeof item === 'object') item = item.id || item.key || item.text;
+        if (typeof item === 'string' && !seen[item]) { seen[item] = true; count++; }
+        else if (typeof item === 'number' && !seen['#' + i]) { seen['#' + i] = true; count++; }
+      });
+      return Math.min(total, count);
+    }
+    if (typeof value === 'object') {
+      if (value.checked && typeof value.checked === 'object') return countChecklist(value.checked);
+      Object.keys(value).forEach(function (k) {
+        if (value[k]) count++;
+      });
+      return Math.min(total, count);
+    }
+    return 0;
+  }
+
+  /* 读取辨析正确率：兼容 answers / results / correct+total / bestScore */
+  function quizAccuracy(value) {
+    if (!value) return null;
+    var quiz = (window.LIFE_DATA && window.LIFE_DATA.quiz) || [];
+    var byQ = {};
+    quiz.forEach(function (q) { byQ[q.id] = q; });
+
+    function evalAnswer(q, v) {
+      if (!q) return false;
+      if (typeof v === 'boolean') return v;
+      if (typeof v === 'string') return v === q.answer;
+      if (typeof v === 'number') return String.fromCharCode(65 + v) === q.answer;
+      if (v && typeof v === 'object') {
+        if (typeof v.ok === 'boolean') return v.ok;
+        if (typeof v.correct === 'boolean') return v.correct;
+        if (v.answer != null) return String(v.answer) === q.answer;
+        if (v.selected != null) return String(v.selected) === q.answer;
+        if (v.choice != null) return String(v.choice) === q.answer;
+      }
+      return false;
+    }
+
+    function evalAnswers(ans) {
+      if (!ans || typeof ans !== 'object') return null;
+      var keys = Object.keys(ans);
+      var total = 0;
+      var correct = 0;
+      keys.forEach(function (k, i) {
+        var q = Array.isArray(ans) ? quiz[i] : byQ[k];
+        if (!q) return;
+        total++;
+        if (evalAnswer(q, ans[k])) correct++;
+      });
+      return total ? { correct: correct, total: total } : null;
+    }
+
+    var r = evalAnswers(value.answers) || evalAnswers(value.results);
+    if (r) return Math.round(r.correct / r.total * 100);
+    if (value.best && typeof value.best === 'object' &&
+        typeof value.best.correct === 'number' && typeof value.best.total === 'number' && value.best.total > 0) {
+      return Math.round(value.best.correct / value.best.total * 100);
+    }
+    if (typeof value.correct === 'number' && typeof value.total === 'number' && value.total > 0) {
+      return Math.round(value.correct / value.total * 100);
+    }
+    if (typeof value.bestScore === 'number') {
+      var totalQ = quiz.length || 12;
+      if (value.bestScore <= totalQ) return Math.round(value.bestScore / totalQ * 100);
+      if (value.bestScore <= 100) return Math.round(value.bestScore);
+    }
+    return null;
+  }
+
+  function countMistakes(value) {
+    if (!value) return 0;
+    if (Array.isArray(value)) return value.length;
+    if (typeof value === 'number') return value;
+    if (typeof value === 'object') {
+      if (Array.isArray(value.ids)) return value.ids.length;
+      if (Array.isArray(value.wrong)) return value.wrong.length;
+      if (Array.isArray(value.items)) return value.items.length;
+      if (Array.isArray(value.list)) return value.list.length;
+      var count = 0;
+      Object.keys(value).forEach(function (k) {
+        if (value[k]) count++;
+      });
+      return count;
+    }
+    return 0;
+  }
+
+  function renderProgress() {
+    var totalScenes = (window.LIFE_DATA && window.LIFE_DATA.scenes) ? window.LIFE_DATA.scenes.length : 10;
+    var totalCheck = (window.LIFE_DATA && window.LIFE_DATA.knowledge &&
+      window.LIFE_DATA.knowledge.checklist) ? window.LIFE_DATA.knowledge.checklist.length : 10;
+
+    var readCount = countRead(readStore('read', null));
+    var checkCount = countChecklist(readStore('checklist', null));
+    var accuracy = quizAccuracy(readStore('quiz', null));
+    var mistakes = countMistakes(readStore('mistakes', null));
+
+    var pgRead = byId('pgRead');
+    var pgCheck = byId('pgCheck');
+    var pgQuiz = byId('pgQuiz');
+    var pgMistakes = byId('pgMistakes');
+
+    if (pgRead) pgRead.textContent = readCount + ' / ' + totalScenes;
+    if (pgCheck) pgCheck.textContent = checkCount + ' / ' + totalCheck;
+    if (pgQuiz) pgQuiz.textContent = accuracy === null ? '—' : accuracy + '%';
+    if (pgMistakes) pgMistakes.textContent = mistakes + ' 题';
+
+    setBar(byId('barRead'), totalScenes ? readCount / totalScenes * 100 : 0);
+    setBar(byId('barQuiz'), accuracy === null ? 0 : accuracy);
+    setBar(byId('barCheck'), totalCheck ? checkCount / totalCheck * 100 : 0);
+  }
+
+  /* 今日一图：按本地日期做稳定哈希，从 LIFE_DATA.scenes 取一个 */
+  function dateKey(d) {
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function hashString(s) {
+    var h = 0;
+    for (var i = 0; i < s.length; i++) {
+      h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+
+  function renderToday() {
+    var scenes = (window.LIFE_DATA && window.LIFE_DATA.scenes) || [];
+    if (!scenes.length) return;
+    var scene = scenes[hashString(dateKey(new Date())) % scenes.length];
+    var card = byId('todayCard');
+    var meta = byId('todayMeta');
+    var name = byId('todayName');
+    var desc = byId('todayDesc');
+    var print = byId('todayPrint');
+    var cellsBox = byId('todayCells');
+
+    if (card) {
+      card.setAttribute('href', 'gallery.html#' + scene.id);
+      card.setAttribute('data-scene-id', scene.id);
+    }
+    if (meta) meta.textContent = scene.cat + ' · 今日一图';
+    if (name) name.textContent = scene.title;
+    if (desc) desc.textContent = scene.subtitle;
+    if (print) print.textContent = '印刷文字：' + scene.printText;
+
+    if (!cellsBox) return;
+    var result = null;
+    if (window.LifeBraille && typeof window.LifeBraille.render === 'function') {
+      result = window.LifeBraille.render(scene.words, {
+        special: scene.special,
+        numericNotation: scene.numericNotation
+      });
+    }
+    if (result && result.cells && result.cells.length && window.UI && typeof window.UI.cellsHTML === 'function') {
+      cellsBox.innerHTML = window.UI.cellsHTML(result.cells, { gaps: result.gaps, size: 'sm' });
+      cellsBox.classList.remove('life-muted');
+      cellsBox.setAttribute('aria-hidden', 'true');
+    } else {
+      cellsBox.innerHTML = '';
+      cellsBox.textContent = scene.special || ('印刷文字：' + scene.printText + '（本场景仅作示意，以实物为准）');
+      cellsBox.classList.add('life-muted');
+      cellsBox.removeAttribute('aria-hidden');
+    }
+  }
+
+  function initPage() {
+    renderProgress();
+    renderToday();
+    window.addEventListener('storage', renderProgress);
+    window.addEventListener('pageshow', renderProgress);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+  } else {
+    initPage();
+  }
+})();
+</script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拍照转盲文与盲文识别 · 生活中的盲文</title>
+<meta name="description" content="生活中的盲文拍照识别：印刷文字图片本地 PP-OCR 识别并生成国家通用盲文；清晰盲文卡片拍照识别点位并翻译成汉字、拼音和候选字；图片不上传、不保存。">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="css/life.css">
+<style>
+  /* 拍照转盲文页局部样式 */
+  .life-ocr-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+  .life-ocr-drop-actions {
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .life-ocr-preview-box {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-preview-meta {
+    margin: 8px 0;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-progress {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-progress .life-progress-track {
+    background: var(--card);
+  }
+  .life-ocr-status {
+    margin: 10px 0 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-status:empty { display: none; }
+  .life-ocr-status.is-error { color: var(--bad); }
+  .life-ocr-status.is-ok { color: var(--good); }
+  .life-ocr-status.is-warn { color: var(--ink); }
+  .life-ocr-tips {
+    margin: 8px 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .life-ocr-quality {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .life-ocr-quality.is-high { background: rgba(47, 126, 93, .1); color: var(--good); }
+  .life-ocr-quality.is-mid { background: rgba(181, 118, 47, .12); color: var(--signal-deep); }
+  .life-ocr-quality.is-low { background: rgba(178, 58, 42, .1); color: var(--bad); }
+  .life-ocr-rule-note {
+    margin: 0 0 12px;
+    border-left-color: var(--copper);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .life-ocr-text-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .life-ocr-text-head label {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .life-char-count.is-over { color: var(--bad); }
+  .life-ocr-analysis {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-analysis h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+  .life-ocr-check {
+    padding: 8px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .life-ocr-check:first-of-type { border-top: 0; padding-top: 0; }
+  .life-ocr-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .life-ocr-check-row b {
+    flex: none;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .life-ocr-item-list {
+    margin: 3px 0 0;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-unsupported-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .life-ocr-unsupported-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    min-width: 0;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line-soft);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .life-ocr-unsupported-list b {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-result {
+    min-width: 0;
+  }
+  .life-ocr-result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+  }
+  .life-ocr-result-head h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+  .life-ocr-result-head span {
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+  .life-ocr-flat {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-flat h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+  .life-ocr-flat .life-cells {
+    min-height: 44px;
+  }
+  .life-ocr-group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .life-ocr-group {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .life-ocr-group-type {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .04em;
+  }
+  .life-ocr-group-text {
+    color: var(--ink);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-chars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin: 6px 0;
+  }
+  .life-ocr-char {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--card);
+  }
+  .life-ocr-char-han {
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .life-ocr-char-py {
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+  .life-ocr-group-cells {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 3px;
+    margin-top: 6px;
+  }
+  .life-ocr-alnum {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--teal);
+    background: var(--card);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .life-ocr-alnum p { margin: 0; }
+  .life-ocr-alnum p + p { margin-top: 4px; }
+  .life-ocr-alnum b {
+    color: var(--ink);
+    font-family: var(--mono);
+  }
+  .life-ocr-group-detail {
+    margin: 8px 0 0;
+    padding-left: 1.15em;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-warns {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-soft);
+    border-left: 4px solid var(--copper);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-warns h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+  }
+  .life-ocr-warns ul {
+    margin: 0;
+    padding-left: 1.15em;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-warns p { margin: 6px 0 0; font-size: 12.5px; }
+  .life-ocr-result-actions {
+    margin-top: 12px;
+  }
+
+  /* ===== 裁剪/透视编辑器、逐行校对、识别记录 ===== */
+  .life-ocr-retry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .life-ocr-retry[hidden] { display: none; }
+  .life-ocr-lines {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-lines[hidden] { display: none; }
+  .life-ocr-lines-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-bottom: 4px;
+  }
+  .life-ocr-lines-head h3 {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .life-ocr-lines-head span {
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-family: var(--mono);
+  }
+  .life-ocr-lines-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .life-ocr-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .life-ocr-line:first-child { border-top: 0; }
+  .life-ocr-line-no {
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .life-ocr-line-no:hover { background: var(--paper-2, var(--paper)); }
+  .life-ocr-line-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .life-ocr-line-input {
+    flex: 1 1 180px;
+    min-width: 0;
+    height: 34px;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .life-ocr-line-input:focus {
+    outline: 2px solid var(--teal);
+    outline-offset: 1px;
+    border-color: var(--teal);
+  }
+  .life-ocr-line-conf {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .life-ocr-line-conf.is-low { border-color: var(--copper); }
+  .life-ocr-line-conf.is-mid { border-color: var(--copper); }
+  .life-ocr-line-conf.is-high { border-color: var(--teal); }
+  .life-ocr-lines-hint {
+    margin: 7px 0 0;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+  .life-ocr-history-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .life-ocr-history-head h2 { margin: 0 0 4px; }
+  .life-ocr-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .life-ocr-history-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-ocr-history-main { min-width: 0; flex: 1 1 220px; }
+  .life-ocr-history-text {
+    margin: 0;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .life-ocr-history-meta {
+    margin: 3px 0 0;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .life-ocr-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .life-ocr-history-empty {
+    margin: 0;
+    padding: 10px 0;
+    color: var(--ink-2);
+    font-size: 12.5px;
+  }
+
+  /* 图片编辑对话框 */
+  .ocr-editor-dialog {
+    width: min(900px, calc(100vw - 24px));
+    max-width: none;
+    max-height: 94vh;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--r) + 6px);
+    background: transparent;
+    color: var(--ink);
+  }
+  .ocr-editor-dialog::backdrop {
+    background: rgba(18, 15, 11, .66);
+    backdrop-filter: blur(2px);
+  }
+  .ocr-editor-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 92vh;
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--r) + 6px);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-md, 0 18px 48px rgba(0, 0, 0, .22));
+  }
+  .ocr-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ocr-editor-head h2 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .ocr-editor-close {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ocr-editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ocr-editor-modes, .ocr-editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ocr-editor-modes button, .ocr-editor-actions button {
+    min-height: 34px;
+    padding: 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .ocr-editor-modes button.is-active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .ocr-editor-hint {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+  .ocr-editor-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    max-height: 58vh;
+    padding: 8px;
+    border-radius: var(--r);
+    background: #211e18;
+    overflow: auto;
+  }
+  #editorCanvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .ocr-editor-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .ocr-editor-foot .btn { min-height: 38px; }
+  @media (max-width: 600px) {
+    .life-ocr-line-input { flex-basis: 100%; }
+    .ocr-editor-inner { padding: 12px; }
+    .ocr-editor-stage { max-height: 50vh; }
+  }
+
+  /* 识别方向切换 */
+  .ocr-modebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--card);
+  }
+  .ocr-mode-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  .ocr-mode-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .ocr-mode-tab:hover { color: var(--ink); }
+  .ocr-mode-tab:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .ocr-mode-tab[aria-pressed="true"] {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(140, 88, 32, .22);
+  }
+  .ocr-mode-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .ocr-mode-braille #textAnalysis,
+  .ocr-mode-braille #generateActions,
+  .ocr-mode-braille #ocrLinesWrap { display: none !important; }
+
+  /* 盲文拍照识别结果 */
+  .bp-summary {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .bp-warns {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line-soft);
+    border-left: 3px solid var(--copper, var(--signal));
+    border-radius: var(--r-sm, 8px);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.8;
+  }
+  .bp-warns p { margin: 0; }
+  .bp-warns p + p { margin-top: 4px; }
+  .bp-line {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .bp-line:first-of-type { margin-top: 0; }
+  .bp-line-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+  .bp-line-head b { color: var(--ink); font-size: 14px; }
+  .bp-line-head span { color: var(--muted); font-size: 12px; }
+  .bp-cells {
+    margin: 0 0 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .bp-pinyin {
+    margin: 0 0 10px;
+    color: var(--signal-deep);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .bp-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .bp-token {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 48px;
+    padding: 6px 8px;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .bp-token .bp-char {
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .bp-token .bp-py {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .bp-token.bp-unknown { border-color: var(--bad); }
+  .bp-token.bp-unknown .bp-char { color: var(--bad); }
+  .bp-cands {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    max-width: 160px;
+    margin-top: 2px;
+  }
+  .bp-cand {
+    appearance: none;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .bp-cand:hover { border-color: var(--signal); color: var(--ink); }
+  .bp-cand:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+  .bp-cand.is-active {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #fff;
+    font-weight: 600;
+  }
+  .bp-space {
+    align-self: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .bp-token.bp-other { min-width: 40px; }
+
+  @media (max-width: 767px) {
+    .life-ocr-unsupported-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .life-ocr-result-actions .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .ocr-modebar { align-items: flex-start; }
+    .ocr-mode-tab { flex: 1 1 auto; justify-content: center; }
+    .bp-line { padding: 12px; }
+    .bp-cands { max-width: 132px; }
+  }
+</style>
+<script>
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+    }).catch(function () {});
+  }
+</script>
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<a class="life-skip" href="#main">跳到主内容</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="gallery.html" class="active">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<div class="learn-subnav life-subnav">
+  <div class="wrap life-back-wrap">
+    <a class="life-back" href="gallery.html">← 返回</a>
+  </div>
+</div>
+
+<main id="main" class="wrap life-main">
+
+  <!-- ========== 页头 ========== -->
+  <section class="life-block-tight" aria-labelledby="ocrTitle">
+    <div class="sec-head">
+      <div>
+        <h1 id="ocrTitle">拍照或选图，自动识别并生成盲文</h1>
+        <p class="lead" id="ocrLead">选择或拍摄印刷文字图片后，会自动识别并生成国家通用盲文点位；识别结果可先校对，也可直接手动输入或粘贴文字。</p>
+      </div>
+    </div>
+    <p class="life-note" id="scopeBanner">支持印刷文字图片识别并自动生成盲文；清晰盲文卡片可切换到「盲文 → 汉字」识别点位并翻译成汉字。采用本地 PP-OCR 引擎，支持复杂背景、彩色底和海报类文字识别，但仍建议校对。</p>
+  </section>
+
+  <div class="ocr-modebar" id="ocrModeBar">
+    <div class="ocr-mode-tabs" role="group" aria-label="识别方向">
+      <button type="button" class="ocr-mode-tab" id="modePrintBtn" data-ocr-mode="print" aria-pressed="true">印刷文字 → 盲文</button>
+      <button type="button" class="ocr-mode-tab" id="modeBrailleBtn" data-ocr-mode="braille" aria-pressed="false">盲文 → 汉字</button>
+    </div>
+    <p class="ocr-mode-hint" id="modeHint">印刷文字图片 → 自动生成盲文点位</p>
+  </div>
+
+  <div class="life-ocr-layout">
+
+    <!-- ========== 上传与识别 ========== -->
+    <section class="card life-panel" aria-labelledby="uploadTitle">
+      <span class="eyebrow">AUTO · 拍照识别</span>
+      <h2 id="uploadTitle">拍照或上传图片</h2>
+      <p id="uploadDesc">选择或拍摄清晰、水平、光照均匀的印刷文字图片，系统会自动识别并生成盲文；也可以在下方手动输入。首次使用会加载本地 PP-OCR 模型（约 30 MB，稍慢），之后会复用。</p>
+      <p class="life-note" id="uploadNote">图片与文字只在当前浏览器处理，不上传、不保存；模型与推理均在本地浏览器完成。</p>
+      
+      <p class="life-note" id="uploadFallbackNote">如识别无法启动，请刷新页面重试，或直接手动输入。</p>
+      <p class="life-ocr-tips" id="uploadTips">拍摄建议：正对文字 · 光线均匀 · 避免反光 · 让文字尽量占满画面</p>
+
+      <div class="life-dropzone" id="dropzone" aria-label="图片上传区">
+        <p><strong>拖拽图片到这里</strong></p>
+        <p>支持 JPG / PNG / WebP 等图片，大小不超过 8 MB；长边将压缩到 1600 px 以内。</p>
+        <div class="life-actions life-ocr-drop-actions">
+          <button type="button" class="btn small" id="pickBtn">选择图片</button>
+          <button type="button" class="btn ghost small" id="cameraBtn">拍照</button>
+        </div>
+        <input class="life-file-input" type="file" id="fileInput" accept="image/*" aria-label="选择图片文件">
+        <input class="life-file-input" type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="拍照">
+      </div>
+
+      <p class="life-ocr-status" id="uploadMessage" role="status" aria-live="polite" hidden></p>
+
+      <div class="life-ocr-preview-box" id="previewBox" hidden>
+        <img class="life-preview" id="previewImg" alt="待识别图片预览" width="1600" height="1000">
+        <p class="life-ocr-preview-meta" id="previewMeta"></p>
+        <div class="life-actions">
+          <button type="button" class="btn small" id="ocrStartBtn">重新识别</button>
+          <button type="button" class="btn ghost small" id="editImageBtn">裁剪 / 旋转 / 透视</button>
+          <button type="button" class="btn ghost small" id="removeImageBtn">移除图片</button>
+        </div>
+      </div>
+
+      <div class="life-ocr-progress" id="ocrProgressWrap" hidden>
+        <div class="life-progress-item">
+          <div class="life-progress-head">
+            <span id="ocrProgressLabel">正在准备识别…</span>
+            <b id="ocrProgressPct">0%</b>
+          </div>
+          <div class="life-progress-track" id="ocrProgressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="OCR 识别进度">
+            <i class="life-progress-fill" id="ocrProgressFill"></i>
+          </div>
+        </div>
+        <div class="life-actions">
+          <button type="button" class="btn ghost small" id="ocrCancelBtn">取消识别</button>
+        </div>
+      </div>
+
+      <p class="life-ocr-status" id="ocrStatus" role="status" aria-live="polite">选择或拍摄图片后会自动识别并生成盲文；也可以直接在下方文本框手动输入。</p>
+      <p class="life-ocr-quality" id="ocrQuality" hidden></p>
+      <div class="life-ocr-retry" id="reliableHint" hidden>
+        <span>识别结果可能不准确？可以重新框选或校正图片后再识别。</span>
+        <button type="button" class="btn small" id="reselectBtn">重新框选 / 校正图片</button>
+      </div>
+      <div class="life-actions">
+        <button type="button" class="btn ghost small" id="focusTextBtn">去手动输入 →</button>
+      </div>
+    </section>
+
+    <!-- ========== 校对与结果 ========== -->
+    <div class="life-ocr-right">
+
+      <section class="card life-panel" aria-labelledby="textTitle">
+        <h2 id="textTitle">输入或校对文字</h2>
+        <p class="life-note life-ocr-rule-note" id="ruleNote">按基础拼写生成，可校对后重新生成。</p>
+        <div class="life-field">
+          <div class="life-ocr-text-head">
+            <label for="ocrText" id="textLabel">印刷文字</label>
+            <span class="life-char-count" id="charCount">0 字</span>
+          </div>
+          <textarea class="life-textarea" id="ocrText" rows="7" placeholder="直接输入或粘贴印刷文字，例如：电梯 1F 安全出口" aria-describedby="textHint textAnalysis"></textarea>
+        </div>
+        <p class="life-muted" id="textHint">识别完成后会自动生成盲文，可先校对再重新生成。</p>
+
+        <div class="life-ocr-lines" id="ocrLinesWrap" hidden>
+          <div class="life-ocr-lines-head">
+            <h3>识别结果逐行校对</h3>
+            <span id="ocrLinesMeta">共 0 行</span>
+          </div>
+          <div class="life-ocr-lines-list" id="ocrLinesList"></div>
+          <p class="life-ocr-lines-hint">点击任意一行即可修改；修改会同步到上方文本框，再点击「生成盲文」。</p>
+        </div>
+
+        <div class="life-ocr-analysis" id="textAnalysis" aria-live="polite">
+          <div class="life-ocr-analysis-head">
+            <h3>转写前检查</h3>
+            <span class="life-ocr-analysis-summary" id="precheckSummary">未发现需注意内容</span>
+          </div>
+          <div class="life-ocr-check-grid">
+            <div class="life-ocr-check" id="digitCheck">
+              <div class="life-ocr-check-row"><span>数字串</span><b id="digitCount">0 处</b></div>
+              <p class="life-ocr-item-list is-empty" id="digitItems">无</p>
+            </div>
+            <div class="life-ocr-check" id="letterCheck">
+              <div class="life-ocr-check-row"><span>字母串</span><b id="letterCount">0 处</b></div>
+              <p class="life-ocr-item-list is-empty" id="letterItems">无</p>
+            </div>
+          </div>
+          <div class="life-ocr-check life-ocr-check-wide" id="unsupportedCheck">
+            <div class="life-ocr-check-row"><span>暂不支持</span><b id="unsupportedCount">0 处</b></div>
+            <ul class="life-ocr-unsupported-list">
+              <li id="unsupportedCircledRow"><span>带圈数字</span><b id="unsupportedCircled">无</b></li>
+              <li id="unsupportedGreekRow"><span>希腊字母</span><b id="unsupportedGreek">无</b></li>
+              <li id="unsupportedPunctRow"><span>未映射标点</span><b id="unsupportedPunct">无</b></li>
+              <li id="unsupportedHanRow"><span>未收录汉字</span><b id="unsupportedHan">无</b></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="life-actions" id="generateActions">
+          <button type="button" class="btn" id="generateBtn">生成盲文</button>
+        </div>
+        <p class="life-ocr-status" id="generateStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card life-panel" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">盲文结果</h2>
+        <p class="life-note" id="resultNote">空方与逐字拼音均可见，可复制或下载。</p>
+        <div class="life-ocr-result" id="resultArea" aria-live="polite">
+          <p class="life-muted">选择或拍摄图片后会自动生成盲文；也可以手动输入后点击「生成盲文」。</p>
+        </div>
+        <div class="life-actions life-ocr-result-actions">
+          <button type="button" class="btn small" id="copyUnicodeBtn" disabled>复制 Unicode 盲文</button>
+          <button type="button" class="btn ghost small" id="copyTextBtn" disabled>复制原文</button>
+          <button type="button" class="btn ghost small" id="readTextBtn" disabled>朗读原文</button>
+          <button type="button" class="btn ghost small" id="exportPointsBtn" disabled>导出点位</button>
+          <button type="button" class="btn ghost small" id="downloadBtn" disabled>下载 TXT</button>
+          <button type="button" class="btn ghost small" id="saveHistoryBtn" disabled>保存记录</button>
+          <button type="button" class="btn ghost small" id="clearResultBtn" disabled>清空</button>
+        </div>
+        <p class="life-ocr-status" id="actionStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card life-panel" aria-labelledby="historyTitle">
+        <div class="life-ocr-history-head">
+          <div>
+            <h2 id="historyTitle">识别记录</h2>
+            <p class="life-note" style="margin:0;">仅保存在当前浏览器，最多保留 12 条，可随时删除。</p>
+          </div>
+          <button type="button" class="btn ghost small" id="clearHistoryBtn" disabled>清空记录</button>
+        </div>
+        <div class="life-ocr-history-list" id="historyList">
+          <p class="life-ocr-history-empty">还没有保存的记录。识别或输入文字后，点击「保存记录」即可保留原文与逐行结果。</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ========== 隐私说明 ========== -->
+  <section class="life-block-tight" aria-labelledby="privacyTitle">
+    <div class="card life-panel">
+      <h2 id="privacyTitle">本地识别处理，图片不上传</h2>
+      <p id="privacyText">图片与文字只在当前浏览器处理，不上传；印刷文字识别由浏览器内的 PP-OCR 模型完成，盲文卡片识别由本地盲文点位检测完成，不需要后端接口。默认刷新后不保留内容；只有点击「保存记录」后，文字记录才会保存在当前浏览器本地，可随时单条删除或清空。</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ========== 图片裁剪 / 旋转 / 透视校正 ========== -->
+<dialog class="ocr-editor-dialog" id="imageEditorDialog" aria-labelledby="editorTitle">
+  <div class="ocr-editor-inner">
+    <div class="ocr-editor-head">
+      <h2 id="editorTitle">裁剪、旋转与透视校正</h2>
+      <button type="button" class="ocr-editor-close" id="editorCloseBtn" aria-label="关闭图片编辑">×</button>
+    </div>
+    <div class="ocr-editor-tools">
+      <div class="ocr-editor-modes" role="group" aria-label="编辑模式">
+        <button type="button" data-editor-mode="crop" class="is-active" aria-pressed="true">裁剪</button>
+        <button type="button" data-editor-mode="persp" aria-pressed="false">透视校正</button>
+      </div>
+      <div class="ocr-editor-actions">
+        <button type="button" id="editorRotateLeft">左转 90°</button>
+        <button type="button" id="editorRotateRight">右转 90°</button>
+        <button type="button" id="editorReset">重置</button>
+      </div>
+    </div>
+    <p class="ocr-editor-hint" id="editorHint">拖动四个角调整裁剪范围；也可以切换到「透视校正」拖动四角校正倾斜拍摄。</p>
+    <div class="ocr-editor-stage">
+      <canvas id="editorCanvas" aria-label="图片裁剪与透视校正画布"></canvas>
+    </div>
+    <div class="ocr-editor-foot">
+      <button type="button" class="btn ghost small" id="editorCancelBtn">取消</button>
+      <button type="button" class="btn small" id="editorApplyBtn">应用并重新识别</button>
+    </div>
+  </div>
+</dialog>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>生活中的盲文 · 实景分享与拍照识别</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/data/pinyinMap.js"></script>
+<script src="../assets/data/pinyinToChars.js"></script>
+<script src="../assets/js/braille-util.js"></script>
+<script src="js/life-data.js"></script>
+<script src="js/life-common.js"></script>
+<script src="js/life-braille.js"></script>
+<script src="js/ocr-editor.js"></script>
+<script src="js/braille-photo.js?v=20261224g"></script>
+<script>
+(function () {
+  'use strict';
+
+  var MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+  var MAX_EDGE = 1600;
+  var OCR_ORT_SRC = 'js/vendor/ort/ort.min.js';
+  var OCR_SCRIPT_SRC = 'js/vendor/ocr-vendor.js';
+
+  var dropzone = document.getElementById('dropzone');
+  var pickBtn = document.getElementById('pickBtn');
+  var cameraBtn = document.getElementById('cameraBtn');
+  var fileInput = document.getElementById('fileInput');
+  var cameraInput = document.getElementById('cameraInput');
+  var uploadMessage = document.getElementById('uploadMessage');
+  var previewBox = document.getElementById('previewBox');
+  var previewImg = document.getElementById('previewImg');
+  var previewMeta = document.getElementById('previewMeta');
+  var ocrStartBtn = document.getElementById('ocrStartBtn');
+  var editImageBtn = document.getElementById('editImageBtn');
+  var removeImageBtn = document.getElementById('removeImageBtn');
+  var reliableHint = document.getElementById('reliableHint');
+  var reselectBtn = document.getElementById('reselectBtn');
+  var ocrProgressWrap = document.getElementById('ocrProgressWrap');
+  var ocrProgressLabel = document.getElementById('ocrProgressLabel');
+  var ocrProgressPct = document.getElementById('ocrProgressPct');
+  var ocrProgressTrack = document.getElementById('ocrProgressTrack');
+  var ocrProgressFill = document.getElementById('ocrProgressFill');
+  var ocrCancelBtn = document.getElementById('ocrCancelBtn');
+  var ocrStatus = document.getElementById('ocrStatus');
+  var ocrQuality = document.getElementById('ocrQuality');
+  var focusTextBtn = document.getElementById('focusTextBtn');
+  var modePrintBtn = document.getElementById('modePrintBtn');
+  var modeBrailleBtn = document.getElementById('modeBrailleBtn');
+  var modeHint = document.getElementById('modeHint');
+  var ocrTitleEl = document.getElementById('ocrTitle');
+  var ocrLeadEl = document.getElementById('ocrLead');
+  var scopeBannerEl = document.getElementById('scopeBanner');
+  var uploadTitleEl = document.getElementById('uploadTitle');
+  var uploadDescEl = document.getElementById('uploadDesc');
+  var uploadNoteEl = document.getElementById('uploadNote');
+  var uploadFallbackNoteEl = document.getElementById('uploadFallbackNote');
+  var uploadTipsEl = document.getElementById('uploadTips');
+  var textTitleEl = document.getElementById('textTitle');
+  var textLabelEl = document.getElementById('textLabel');
+  var textHintEl = document.getElementById('textHint');
+  var resultTitleEl = document.getElementById('resultTitle');
+  var resultNoteEl = document.getElementById('resultNote');
+  var privacyTitleEl = document.getElementById('privacyTitle');
+  var privacyTextEl = document.getElementById('privacyText');
+  var textAnalysisEl = document.getElementById('textAnalysis');
+  var generateActionsEl = document.getElementById('generateActions');
+
+  var textarea = document.getElementById('ocrText');
+  var charCountEl = document.getElementById('charCount');
+  var digitCountEl = document.getElementById('digitCount');
+  var digitItemsEl = document.getElementById('digitItems');
+  var letterCountEl = document.getElementById('letterCount');
+  var letterItemsEl = document.getElementById('letterItems');
+  var unsupportedCountEl = document.getElementById('unsupportedCount');
+  var unsupportedCircledEl = document.getElementById('unsupportedCircled');
+  var unsupportedGreekEl = document.getElementById('unsupportedGreek');
+  var unsupportedPunctEl = document.getElementById('unsupportedPunct');
+  var unsupportedHanEl = document.getElementById('unsupportedHan');
+  var precheckSummary = document.getElementById('precheckSummary');
+  var digitCheck = document.getElementById('digitCheck');
+  var letterCheck = document.getElementById('letterCheck');
+  var unsupportedCheck = document.getElementById('unsupportedCheck');
+  var unsupportedRows = {
+    circled: document.getElementById('unsupportedCircledRow'),
+    greek: document.getElementById('unsupportedGreekRow'),
+    punct: document.getElementById('unsupportedPunctRow'),
+    han: document.getElementById('unsupportedHanRow')
+  };
+  var generateBtn = document.getElementById('generateBtn');
+  var generateStatus = document.getElementById('generateStatus');
+  var resultArea = document.getElementById('resultArea');
+  var copyUnicodeBtn = document.getElementById('copyUnicodeBtn');
+  var copyTextBtn = document.getElementById('copyTextBtn');
+  var readTextBtn = document.getElementById('readTextBtn');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var clearResultBtn = document.getElementById('clearResultBtn');
+  var exportPointsBtn = document.getElementById('exportPointsBtn');
+  var saveHistoryBtn = document.getElementById('saveHistoryBtn');
+  var ocrLinesWrap = document.getElementById('ocrLinesWrap');
+  var ocrLinesList = document.getElementById('ocrLinesList');
+  var ocrLinesMeta = document.getElementById('ocrLinesMeta');
+  var historyList = document.getElementById('historyList');
+  var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  var actionStatus = document.getElementById('actionStatus');
+
+  var imageState = null;
+  var ocrBusy = false;
+  var ocrCancelled = false;
+  var ocrToken = 0;
+  var ocrScriptPromise = null;
+  var lastResult = null;
+  var readingText = false;
+  var ocrLines = [];
+  var syncingFromLines = false;
+  var lastOcrConfidence = null;
+  var lastOcrRetried = false;
+  var lastProgressPct = 0;
+  var ocrMode = 'print';
+  var lastBrailleResult = null;
+  var HISTORY_KEY = 'braille.ocr.history.v1';
+  var HISTORY_MAX = 12;
+  var historyRecords = [];
+  var swWaited = false;
+
+  var HAN_RE = /[\u3400-\u4dbf\u4e00-\u9fff]/;
+  var CIRCLED_RE = /[\u2460-\u2473\u24ea\u24f5-\u24fd\u2776-\u2793\u3251-\u325f\u32b1-\u32bf]/;
+  var GREEK_RE = /[\u0370-\u03ff\u1f00-\u1fff]/;
+  var SUPPORTED_PUNCT = {
+    '。': true, '，': true, '、': true, '；': true, '？': true, '！': true, '：': true,
+    '“': true, '”': true, '‘': true, '’': true,
+    '（': true, '）': true, '［': true, '］': true,
+    '—': true, '·': true, '《': true, '》': true, '〈': true, '〉': true,
+    '＊': true, '．': true, '↵': true, '⏎': true
+  };
+
+  function $(sel, root) {
+    return (root || document).querySelector(sel);
+  }
+
+  function $$(sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setStatus(el, message, kind) {
+    if (!el) return;
+    el.textContent = message == null ? '' : String(message);
+    el.classList.remove('is-ok', 'is-error', 'is-warn');
+    if (kind) el.classList.add('is-' + kind);
+  }
+
+  function formatBytes(bytes) {
+    var n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function focusText() {
+    if (!textarea) return;
+    try { textarea.focus(); } catch (e) {}
+  }
+
+  function modePlaceholder() {
+    return ocrMode === 'braille'
+      ? '选择或拍摄盲文卡片后会自动识别盲文点位并翻译成汉字；也可以直接输入文字用于朗读。'
+      : '选择或拍摄图片后会自动生成盲文；也可以手动输入后点击「生成盲文」。';
+  }
+
+  function modeReadLabel() {
+    return ocrMode === 'braille' ? '朗读识别结果' : '朗读原文';
+  }
+
+  function applyModeUI() {
+    var braille = ocrMode === 'braille';
+    document.body.classList.toggle('ocr-mode-braille', braille);
+    if (modePrintBtn) modePrintBtn.setAttribute('aria-pressed', braille ? 'false' : 'true');
+    if (modeBrailleBtn) modeBrailleBtn.setAttribute('aria-pressed', braille ? 'true' : 'false');
+    var t = braille ? {
+      title: '拍摄盲文卡片，识别点位并翻译成汉字',
+      lead: '选择或拍摄清晰的盲文卡片照片，本地识别盲文点位，输出盲文点位、拼音、汉字候选和朗读文本；可点击候选字校对。',
+      scope: '当前：盲文 → 汉字。优先支持正对、清晰、单面、单行或短句的盲文卡片（深色凸点或浅色凸点均可）；复杂倾斜、双面透印、模糊反光暂不支持。识别在本地浏览器完成，图片不上传。',
+      hint: '清晰盲文卡片 → 盲文点位 + 拼音 + 汉字候选',
+      uploadTitle: '拍照或上传盲文卡片',
+      uploadDesc: '选择或拍摄正对、清晰、单面、单行或短句的盲文卡片；建议让盲文尽量占满画面，也可以先用「裁剪 / 旋转 / 透视」校正图片。盲文识别不需要下载 OCR 模型。',
+      uploadNote: '图片与识别结果只在当前浏览器处理，不上传、不保存；盲文点位检测与音节解码均在本地完成。',
+      fallback: '如识别无法启动，请刷新页面重试，或先用「裁剪 / 旋转 / 透视」校正图片。',
+      tips: '拍摄建议：正对盲文 · 光线均匀 · 避免反光 · 单面单行或短句 · 让盲文占满画面',
+      textTitle: '识别文字与校对',
+      rule: '识别结果按盲文点位解码；同音字可在候选中选择，也可直接编辑。',
+      label: '识别出的汉字（可校对）',
+      placeholder: '识别出的汉字会显示在这里，也可以直接输入或粘贴要朗读的文字',
+      textHint: '点击下方候选字可替换同音字；修改会同步到文本框和朗读内容。',
+      resultTitle: '盲文识别结果',
+      resultNote: '包含盲文点位、拼音、汉字候选；点击候选字可修改识别文字，可朗读或导出点位。',
+      privacyTitle: '本地识别处理，图片不上传',
+      privacyText: '图片与文字只在当前浏览器处理，不上传；印刷文字识别由浏览器内的 PP-OCR 模型完成，盲文卡片识别由本地盲文点位检测完成，不需要后端接口。默认刷新后不保留内容；只有点击「保存记录」后，文字记录才会保存在当前浏览器本地，可随时单条删除或清空。',
+      focus: '去校对文字 →'
+    } : {
+      title: '拍照或选图，自动识别并生成盲文',
+      lead: '选择或拍摄印刷文字图片后，会自动识别并生成国家通用盲文点位；识别结果可先校对，也可直接手动输入或粘贴文字。',
+      scope: '支持印刷文字图片识别并自动生成盲文；清晰盲文卡片可切换到「盲文 → 汉字」识别点位并翻译成汉字。采用本地 PP-OCR 引擎，支持复杂背景、彩色底和海报类文字识别，但仍建议校对。',
+      hint: '印刷文字图片 → 自动生成盲文点位',
+      uploadTitle: '拍照或上传图片',
+      uploadDesc: '选择或拍摄清晰、水平、光照均匀的印刷文字图片，系统会自动识别并生成盲文；也可以在下方手动输入。首次使用会加载本地 PP-OCR 模型（约 30 MB，稍慢），之后会复用。',
+      uploadNote: '图片与文字只在当前浏览器处理，不上传、不保存；模型与推理均在本地浏览器完成。',
+      fallback: '如识别无法启动，请刷新页面重试，或直接手动输入。',
+      tips: '拍摄建议：正对文字 · 光线均匀 · 避免反光 · 让文字尽量占满画面',
+      textTitle: '输入或校对文字',
+      rule: '按基础拼写生成，可校对后重新生成。',
+      label: '印刷文字',
+      placeholder: '直接输入或粘贴印刷文字，例如：电梯 1F 安全出口',
+      textHint: '识别完成后会自动生成盲文，可先校对再重新生成。',
+      resultTitle: '盲文结果',
+      resultNote: '空方与逐字拼音均可见，可复制或下载。',
+      privacyTitle: '本地 PP-OCR 处理，图片不上传',
+      privacyText: '图片与文字只在当前浏览器处理，不上传；识别由浏览器内的 PP-OCR 模型完成，不需要后端接口。默认刷新后不保留内容；只有点击「保存记录」后，文字记录才会保存在当前浏览器本地，可随时单条删除或清空。',
+      focus: '去手动输入 →'
+    };
+    function setText(el, value) { if (el) el.textContent = value; }
+    setText(ocrTitleEl, t.title);
+    setText(ocrLeadEl, t.lead);
+    setText(scopeBannerEl, t.scope);
+    setText(modeHint, t.hint);
+    setText(uploadTitleEl, t.uploadTitle);
+    setText(uploadDescEl, t.uploadDesc);
+    setText(uploadNoteEl, t.uploadNote);
+    setText(uploadFallbackNoteEl, t.fallback);
+    setText(uploadTipsEl, t.tips);
+    setText(textTitleEl, t.textTitle);
+    setText(document.getElementById('ruleNote'), t.rule);
+    setText(textLabelEl, t.label);
+    setText(textHintEl, t.textHint);
+    setText(resultTitleEl, t.resultTitle);
+    setText(resultNoteEl, t.resultNote);
+    setText(privacyTitleEl, t.privacyTitle);
+    setText(privacyTextEl, t.privacyText);
+    setText(focusTextBtn, t.focus);
+    if (textarea) textarea.placeholder = t.placeholder;
+    if (textAnalysisEl) textAnalysisEl.hidden = braille;
+    if (generateActionsEl) generateActionsEl.hidden = braille;
+    if (ocrLinesWrap && braille) ocrLinesWrap.hidden = true;
+    if (copyUnicodeBtn) copyUnicodeBtn.textContent = braille ? '复制盲文点位 Unicode' : '复制 Unicode 盲文';
+    if (copyTextBtn) copyTextBtn.textContent = braille ? '复制识别文字' : '复制原文';
+    if (downloadBtn) downloadBtn.textContent = braille ? '下载识别结果 TXT' : '下载 TXT';
+    if (readTextBtn && !readingText) readTextBtn.textContent = modeReadLabel();
+    if (!lastResult && !lastBrailleResult) setResultPlaceholder(modePlaceholder());
+  }
+
+  function setOcrMode(mode) {
+    if (mode !== 'braille' && mode !== 'print') return;
+    if (mode === ocrMode) return;
+    if (ocrBusy) cancelRecognition();
+    if (readingText) stopReading();
+    ocrMode = mode;
+    lastResult = null;
+    lastBrailleResult = null;
+    ocrLines = [];
+    syncingFromLines = false;
+    lastOcrConfidence = null;
+    lastOcrRetried = false;
+    hideOcrQuality();
+    setReliableHint(false);
+    if (textarea) textarea.value = '';
+    analyzeText('');
+    renderLineEditor();
+    applyModeUI();
+    setStatus(generateStatus, '', '');
+    setStatus(actionStatus, '', '');
+    setResultPlaceholder(modePlaceholder());
+    if (imageState && imageState.blob) {
+      setStatus(ocrStatus, ocrMode === 'braille' ? '已切换为盲文识别，正在重新识别当前图片…' : '已切换为印刷文字识别，正在重新识别当前图片…', '');
+      startRecognition();
+    } else {
+      setStatus(ocrStatus, ocrMode === 'braille'
+        ? '选择或拍摄盲文卡片后会自动识别盲文点位并翻译成汉字。'
+        : '选择或拍摄图片后会自动识别并生成盲文；也可以直接在下方文本框手动输入。', '');
+      updateActionButtons();
+    }
+  }
+
+  /* ================= 图片选择、校验与压缩 ================= */
+
+  function setUploadMessage(message, kind) {
+    if (!uploadMessage) return;
+    if (!message) {
+      uploadMessage.hidden = true;
+      uploadMessage.textContent = '';
+      uploadMessage.classList.remove('is-ok', 'is-error', 'is-warn');
+      return;
+    }
+    uploadMessage.hidden = false;
+    setStatus(uploadMessage, message, kind);
+  }
+
+  function resetFileInputs() {
+    if (fileInput) fileInput.value = '';
+    if (cameraInput) cameraInput.value = '';
+  }
+
+  function isImageFile(file) {
+    if (!file) return false;
+    var type = String(file.type || '').toLowerCase();
+    if (type.indexOf('image/') === 0) return true;
+    if (!type && /\.(png|jpe?g|webp|bmp|gif)$/i.test(String(file.name || ''))) return true;
+    return false;
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        reject(new Error('当前浏览器不支持本地图片预览。'));
+        return;
+      }
+      var sourceUrl = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('图片尺寸无效');
+          var maxSide = Math.max(w, h);
+          var scale = maxSide < 1000 ? Math.min(3, 1400 / maxSide) : Math.min(1, MAX_EDGE / maxSide);
+          var cw = Math.max(1, Math.round(w * scale));
+          var ch = Math.max(1, Math.round(h * scale));
+
+          var previewCanvas = document.createElement('canvas');
+          previewCanvas.width = cw;
+          previewCanvas.height = ch;
+          var previewCtx = previewCanvas.getContext('2d');
+          if (!previewCtx) throw new Error('当前浏览器不支持 Canvas 图片压缩');
+          previewCtx.fillStyle = '#ffffff';
+          previewCtx.fillRect(0, 0, cw, ch);
+          previewCtx.drawImage(img, 0, 0, cw, ch);
+
+          var ocrCanvas = previewCanvas;
+          var ocrCtx = previewCtx;
+          var enhanced = false;
+          var enhanceNotes = [];
+          try { URL.revokeObjectURL(sourceUrl); } catch (e) {}
+          if (typeof previewCanvas.toBlob !== 'function') {
+            throw new Error('当前浏览器不支持图片压缩导出');
+          }
+          previewCanvas.toBlob(function (previewBlob) {
+            if (!previewBlob) {
+              reject(new Error('图片压缩失败'));
+              return;
+            }
+            previewCanvas.toBlob(function (ocrBlob) {
+              var outUrl = URL.createObjectURL(previewBlob);
+              var finalBlob = ocrBlob || previewBlob;
+              resolve({
+                blob: finalBlob,
+                url: outUrl,
+                width: cw,
+                height: ch,
+                originalWidth: w,
+                originalHeight: h,
+                name: file.name || '图片',
+                size: finalBlob.size,
+                originalSize: file.size,
+                enhanced: enhanced,
+                enhanceNotes: enhanceNotes
+              });
+            }, 'image/jpeg', 0.9);
+          }, 'image/jpeg', 0.86);
+        } catch (err) {
+          try { URL.revokeObjectURL(sourceUrl); } catch (e) {}
+          reject(err);
+        }
+      };
+      img.onerror = function () {
+        try { URL.revokeObjectURL(sourceUrl); } catch (e) {}
+        reject(new Error('无法解码图片，请更换图片或直接手动输入'));
+      };
+      img.src = sourceUrl;
+    });
+  }
+  function renderPreview() {
+    if (!imageState) return;
+    previewBox.hidden = false;
+    previewImg.width = imageState.width;
+    previewImg.height = imageState.height;
+    previewImg.src = imageState.url;
+    previewImg.alt = '待识别图片预览：' + imageState.name;
+    var info = imageState.name + ' · 已压缩：' + imageState.width + ' × ' + imageState.height + ' px';
+    if (imageState.originalWidth !== imageState.width || imageState.originalHeight !== imageState.height) {
+      info += '（原图 ' + imageState.originalWidth + ' × ' + imageState.originalHeight + ' px）';
+    }
+    if (imageState.editNote) info += ' · ' + imageState.editNote;
+    info += ' · ' + formatBytes(imageState.size) + ' · 长边 ≤ ' + MAX_EDGE + ' px';
+    previewMeta.textContent = info;
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    if (ocrBusy) cancelRecognition();
+    setUploadMessage('', '');
+    if (!isImageFile(file)) {
+      setUploadMessage('仅支持图片文件（JPG / PNG / WebP 等）；当前文件不是图片。', 'error');
+      resetFileInputs();
+      return;
+    }
+    if (!file.size) {
+      setUploadMessage('图片文件为空，请重新选择。', 'error');
+      resetFileInputs();
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setUploadMessage('图片过大（' + formatBytes(file.size) + '），请选择不超过 8 MB 的图片。', 'error');
+      resetFileInputs();
+      return;
+    }
+    setUploadMessage('正在读取并压缩图片（长边不超过 ' + MAX_EDGE + ' px）…', '');
+    compressImage(file).then(function (compressed) {
+      if (imageState && imageState.url) {
+        try { URL.revokeObjectURL(imageState.url); } catch (e) {}
+      }
+      imageState = compressed;
+      ocrLines = [];
+      syncingFromLines = false;
+      renderLineEditor();
+      setReliableHint(false);
+      lastOcrConfidence = null;
+      lastOcrRetried = false;
+      renderPreview();
+      if (ocrMode === 'braille') {
+        setUploadMessage('图片已准备好：长边 ' + Math.max(compressed.width, compressed.height) + ' px，' + formatBytes(compressed.size) + '。正在本地识别盲文点位…', 'ok');
+        setStatus(ocrStatus, '图片已准备好，正在自动识别盲文点位并翻译成汉字…', '');
+      } else {
+        setUploadMessage('图片已准备好：长边 ' + Math.max(compressed.width, compressed.height) + ' px，' + formatBytes(compressed.size) + '。正在自动加载本地 PP-OCR 并识别…', 'ok');
+        setStatus(ocrStatus, '图片已准备好，正在自动识别并生成盲文…', '');
+      }
+      updateOcrButtons();
+      resetFileInputs();
+      startRecognition();
+    }).catch(function (err) {
+      var msg = err && err.message ? err.message : '未知错误';
+      setUploadMessage('图片处理失败：' + msg + '。请更换图片或直接手动输入。', 'error');
+      resetFileInputs();
+    });
+  }
+
+  function removeImage() {
+    if (ocrBusy) cancelRecognition();
+    if (imageState && imageState.url) {
+      try { URL.revokeObjectURL(imageState.url); } catch (e) {}
+    }
+    imageState = null;
+    previewBox.hidden = true;
+    previewImg.removeAttribute('src');
+    previewMeta.textContent = '';
+    resetFileInputs();
+    hideProgress();
+    setUploadMessage('', '');
+    hideOcrQuality();
+    setReliableHint(false);
+    setStatus(ocrStatus, ocrMode === 'braille'
+      ? '已移除图片。可以重新选择盲文卡片图片，或直接输入文字。'
+      : '已移除图片。可以重新选择图片，或直接手动输入文字。', '');
+    updateOcrButtons();
+  }
+
+  /* ================= OCR 懒加载、进度与取消 ================= */
+
+  function updateOcrButtons() {
+    if (pickBtn) pickBtn.disabled = ocrBusy;
+    if (cameraBtn) cameraBtn.disabled = ocrBusy;
+    if (ocrStartBtn) {
+      ocrStartBtn.disabled = !imageState || ocrBusy;
+      ocrStartBtn.textContent = ocrBusy ? '识别中…' : '重新识别';
+    }
+    if (ocrCancelBtn) ocrCancelBtn.disabled = !ocrBusy;
+    if (editImageBtn) editImageBtn.disabled = !imageState || ocrBusy;
+    if (reselectBtn) reselectBtn.disabled = !imageState || ocrBusy;
+  }
+
+  function setProgress(pct, label, show, force) {
+    var value = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    if (!force && value < lastProgressPct) value = lastProgressPct;
+    lastProgressPct = value;
+    if (ocrProgressFill) ocrProgressFill.style.width = value + '%';
+    if (ocrProgressPct) ocrProgressPct.textContent = value + '%';
+    if (ocrProgressTrack) ocrProgressTrack.setAttribute('aria-valuenow', String(value));
+    if (ocrProgressLabel) ocrProgressLabel.textContent = label || '正在识别…';
+    if (show && ocrProgressWrap) ocrProgressWrap.hidden = false;
+  }
+
+  function hideProgress() {
+    lastProgressPct = 0;
+    if (ocrProgressWrap) ocrProgressWrap.hidden = true;
+    if (ocrProgressFill) ocrProgressFill.style.width = '0%';
+    if (ocrProgressPct) ocrProgressPct.textContent = '0%';
+    if (ocrProgressTrack) ocrProgressTrack.setAttribute('aria-valuenow', '0');
+    if (ocrProgressLabel) ocrProgressLabel.textContent = '';
+  }
+
+  function loadScriptOnce(src, marker) {
+    return new Promise(function (resolve, reject) {
+      var existing = marker ? document.querySelector('script[' + marker + ']') : null;
+      if (existing) {
+        if (existing.getAttribute('data-loaded') === '1') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', function () { resolve(); });
+        existing.addEventListener('error', function () { reject(new Error(src + ' 加载失败')); });
+        return;
+      }
+      var script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      if (marker) script.setAttribute(marker, '1');
+      script.onload = function () {
+        script.setAttribute('data-loaded', '1');
+        resolve();
+      };
+      script.onerror = function () {
+        if (script.parentNode) script.parentNode.removeChild(script);
+        reject(new Error(src + ' 加载失败'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadOcrScript(onStep) {
+    if (window.LifeOcrVendor) {
+      if (onStep) onStep(4, '本地识别引擎已就绪');
+      return Promise.resolve(window.LifeOcrVendor);
+    }
+    if (ocrScriptPromise) return ocrScriptPromise;
+    ocrScriptPromise = loadScriptOnce(OCR_ORT_SRC, 'data-life-ocr-ort')
+      .then(function () {
+        if (onStep) onStep(3, '推理引擎已加载，正在加载 OCR 适配器…');
+        return loadScriptOnce(OCR_SCRIPT_SRC, 'data-life-ocr-vendor');
+      })
+      .then(function () {
+        if (window.LifeOcrVendor) return window.LifeOcrVendor;
+        ocrScriptPromise = null;
+        throw new Error('本地 PP-OCR 脚本已加载，但未提供识别接口。请直接使用手动输入。');
+      }, function (err) {
+        ocrScriptPromise = null;
+        throw new Error('本地 PP-OCR 加载失败：' + (err && err.message ? err.message : '资源缺失') + '。请刷新页面重试，或直接手动输入。');
+      });
+    return ocrScriptPromise;
+  }
+
+
+  function setReliableHint(show) {
+    if (!reliableHint) return;
+    reliableHint.hidden = !show;
+  }
+
+  function waitForSw() {
+    if (!('serviceWorker' in navigator)) return Promise.resolve(false);
+    if (swWaited) return Promise.resolve(!!navigator.serviceWorker.controller);
+    return Promise.race([
+      navigator.serviceWorker.ready.then(function () { return true; }).catch(function () { return false; }),
+      new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 700); })
+    ]).then(function (ok) {
+      swWaited = true;
+      return ok;
+    });
+  }
+
+  function isModelCached() {
+    if (!('caches' in window)) return Promise.resolve(false);
+    try {
+      var url = new URL('js/vendor/ppocr/PP-OCRv6_det_small.onnx', location.href).href;
+      return caches.match(url).then(function (hit) { return !!hit; }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  function handleVendorProgress(progress, status) {
+    var raw = Math.max(0, Math.min(1, Number(progress) || 0));
+    var label = status ? String(status) : '正在识别…';
+    var pct;
+    var m = label.match(/识别文字\s*(\d+)\s*\/\s*(\d+)/);
+    if (/加载检测模型|加载识别模型/.test(label)) {
+      if (raw <= 0.29) pct = 6 + Math.min(1, raw / 0.29) * 18;
+      else pct = 24 + Math.min(1, (raw - 0.30) / 0.45) * 20;
+      label = '正在下载本地 OCR 模型（首次约 30 MB，之后走缓存）…';
+    } else if (/初始化检测模型/.test(label)) {
+      pct = 50;
+      label = '正在初始化文字检测模型…';
+    } else if (/初始化识别模型/.test(label)) {
+      pct = 58;
+      label = '正在初始化文字识别模型…';
+    } else if (/模型已就绪/.test(label)) {
+      pct = 64;
+      label = '本地模型已就绪，正在准备图片…';
+    } else if (/检测文字区域/.test(label)) {
+      pct = 70;
+      label = '正在检测文字区域…';
+    } else if (m) {
+      pct = 74 + (Number(m[1]) / Math.max(1, Number(m[2]))) * 20;
+      label = '正在识别文字行 ' + m[1] + ' / ' + m[2] + '…';
+    } else if (/识别/.test(label)) {
+      pct = 74 + raw * 20;
+    } else {
+      pct = 6 + raw * 82;
+    }
+    setProgress(pct, label, true);
+  }
+
+  function openImageEditor(initialMode) {
+    if (!imageState || !imageState.url) {
+      setStatus(ocrStatus, '请先选择或拍摄一张图片，再进行裁剪或透视校正。', 'warn');
+      return;
+    }
+    if (ocrBusy) {
+      setStatus(ocrStatus, '正在识别中，请先等待完成或取消识别，再编辑图片。', 'warn');
+      return;
+    }
+    if (!window.OcrEditor || typeof window.OcrEditor.open !== 'function') {
+      setStatus(ocrStatus, '图片编辑器未加载，请刷新页面重试。', 'error');
+      return;
+    }
+    window.OcrEditor.open({ url: imageState.url, mode: initialMode || 'crop' }, function (res) {
+      if (!res || !res.blob) return;
+      var oldUrl = imageState.url;
+      var newUrl = URL.createObjectURL(res.blob);
+      imageState = {
+        blob: res.blob,
+        url: newUrl,
+        width: res.width,
+        height: res.height,
+        originalWidth: imageState.originalWidth,
+        originalHeight: imageState.originalHeight,
+        name: imageState.name,
+        size: res.blob.size,
+        originalSize: imageState.originalSize,
+        edited: true,
+        editNote: res.note || '已编辑'
+      };
+      try { if (oldUrl) URL.revokeObjectURL(oldUrl); } catch (e) {}
+      ocrLines = [];
+      syncingFromLines = false;
+      renderLineEditor();
+      setReliableHint(false);
+      lastOcrConfidence = null;
+      lastOcrRetried = false;
+      renderPreview();
+      setUploadMessage('图片已' + (res.note || '编辑') + '，正在重新识别…', 'ok');
+      setStatus(ocrStatus, '图片已' + (res.note || '编辑') + '，' +
+        (ocrMode === 'braille' ? '正在重新识别盲文点位并翻译成汉字…' : '正在重新识别并生成盲文…'), '');
+      updateOcrButtons();
+      startRecognition();
+    });
+  }
+
+  function lineConfClass(conf) {
+    if (conf == null || isNaN(conf)) return '';
+    var pct = Math.round(conf);
+    return pct >= 80 ? 'is-high' : (pct >= 60 ? 'is-mid' : 'is-low');
+  }
+
+  function renderLineEditor() {
+    if (!ocrLinesWrap || !ocrLinesList) return;
+    if (!ocrLines.length) {
+      ocrLinesWrap.hidden = true;
+      ocrLinesList.innerHTML = '';
+      if (ocrLinesMeta) ocrLinesMeta.textContent = '共 0 行';
+      return;
+    }
+    ocrLinesWrap.hidden = false;
+    if (ocrLinesMeta) ocrLinesMeta.textContent = '共 ' + ocrLines.length + ' 行';
+    ocrLinesList.innerHTML = ocrLines.map(function (line, idx) {
+      var conf = line.confidence;
+      var confHTML = '';
+      if (conf != null && !isNaN(conf)) {
+        confHTML = '<span class="life-ocr-line-conf ' + lineConfClass(conf) + '">置信度 ' + Math.round(conf) + '%</span>';
+      }
+      var no = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+      return '<div class="life-ocr-line" data-line="' + idx + '">' +
+        '<button type="button" class="life-ocr-line-no" data-line-focus="' + idx + '" aria-label="定位第 ' + (idx + 1) + ' 行">' + no + '</button>' +
+        '<div class="life-ocr-line-main">' +
+          '<input type="text" class="life-ocr-line-input" data-line-input="' + idx + '" value="' + esc(line.text) + '" aria-label="第 ' + (idx + 1) + ' 行识别结果">' +
+          confHTML +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function focusLineInput(idx) {
+    if (!ocrLinesList) return;
+    var input = ocrLinesList.querySelector('[data-line-input="' + idx + '"]');
+    if (!input) return;
+    try {
+      input.focus();
+      input.select();
+      if (input.scrollIntoView) input.scrollIntoView({ block: 'nearest' });
+    } catch (e) {}
+  }
+
+  function loadHistoryRecords() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) arr = [];
+      historyRecords = arr.filter(function (r) {
+        return r && typeof r.text === 'string' && r.text.trim();
+      }).slice(0, HISTORY_MAX);
+    } catch (e) {
+      historyRecords = [];
+    }
+  }
+
+  function persistHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyRecords.slice(0, HISTORY_MAX)));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function formatHistoryTime(ts) {
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+      }).format(new Date(ts));
+    } catch (e) {
+      try { return new Date(ts).toLocaleString(); } catch (e2) { return ''; }
+    }
+  }
+
+  function renderHistory() {
+    if (!historyList) return;
+    if (!historyRecords.length) {
+      historyList.innerHTML = '<p class="life-ocr-history-empty">还没有保存的记录。识别或输入文字后，点击「保存记录」即可保留原文与逐行结果。</p>';
+      if (clearHistoryBtn) clearHistoryBtn.disabled = true;
+      return;
+    }
+    if (clearHistoryBtn) clearHistoryBtn.disabled = false;
+    historyList.innerHTML = historyRecords.map(function (rec) {
+      var snippet = String(rec.text || '').replace(/\s+/g, ' ').trim();
+      if (snippet.length > 80) snippet = snippet.slice(0, 80) + '…';
+      var meta = [rec.mode === 'braille' ? '盲文识别' : '文字转盲文', formatHistoryTime(rec.createdAt)];
+      if (rec.confidence != null && !isNaN(rec.confidence)) meta.push('置信度 ' + Math.round(rec.confidence) + '%');
+      if (rec.cellCount != null) meta.push(rec.cellCount + ' 方');
+      if (rec.lines && rec.lines.length) meta.push(rec.lines.length + ' 行');
+      return '<div class="life-ocr-history-item" data-history-id="' + esc(rec.id) + '">' +
+        '<div class="life-ocr-history-main">' +
+          '<p class="life-ocr-history-text">' + esc(snippet) + '</p>' +
+          '<p class="life-ocr-history-meta">' + esc(meta.filter(Boolean).join(' · ')) + '</p>' +
+        '</div>' +
+        '<div class="life-ocr-history-actions">' +
+          '<button type="button" class="btn small" data-history-load="' + esc(rec.id) + '">载入</button>' +
+          '<button type="button" class="btn ghost small" data-history-del="' + esc(rec.id) + '">删除</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function saveHistoryRecord() {
+    var text = textarea ? textarea.value.trim() : '';
+    if (!text) {
+      setStatus(actionStatus, '没有可保存的文字内容。', 'warn');
+      return;
+    }
+    var recLines = ocrLines.map(function (l) { return { text: l.text, confidence: l.confidence }; });
+    if (!recLines.length && lastBrailleResult && lastBrailleResult.lines) {
+      recLines = lastBrailleResult.lines.map(function (l) { return { text: l.text, confidence: null }; });
+    }
+    var rec = {
+      id: 'ocr_' + Date.now(),
+      mode: ocrMode,
+      text: text,
+      lines: recLines,
+      confidence: lastOcrConfidence,
+      cellCount: lastResult && lastResult.result && Array.isArray(lastResult.result.cells) ? lastResult.result.cells.length : null,
+      createdAt: Date.now()
+    };
+    historyRecords = [rec].concat(historyRecords.filter(function (r) { return r.text !== text; })).slice(0, HISTORY_MAX);
+    if (!persistHistory()) {
+      setStatus(actionStatus, '保存失败：浏览器本地存储不可用或空间不足。', 'error');
+      return;
+    }
+    renderHistory();
+    setStatus(actionStatus, '已保存到本机识别记录（仅当前浏览器可见）。', 'ok');
+  }
+
+  function loadHistoryRecord(id) {
+    var rec = null;
+    for (var i = 0; i < historyRecords.length; i++) {
+      if (historyRecords[i].id === id) { rec = historyRecords[i]; break; }
+    }
+    if (!rec) return;
+    if (ocrBusy) cancelRecognition();
+    if (readingText) stopReading();
+    if (ocrMode === 'braille' || rec.mode === 'braille') {
+      lastBrailleResult = null;
+      lastResult = null;
+      ocrLines = [];
+      syncingFromLines = false;
+      renderLineEditor();
+      if (textarea) textarea.value = rec.text;
+      analyzeText(rec.text);
+      lastOcrConfidence = rec.confidence == null ? null : Number(rec.confidence);
+      if (lastOcrConfidence != null) setOcrQuality(lastOcrConfidence, false, '识别置信度');
+      else hideOcrQuality();
+      setReliableHint(false);
+      setResultPlaceholder('已载入识别记录文字；如需盲文点位，请重新选择图片识别。可直接编辑或朗读。');
+      setStatus(actionStatus, '已载入识别记录文字，可继续编辑或朗读。', 'ok');
+      updateActionButtons();
+      focusText();
+      return;
+    }
+    ocrLines = Array.isArray(rec.lines) ? rec.lines.map(function (l) {
+      return { text: String(l.text || ''), confidence: l.confidence == null ? null : Number(l.confidence) };
+    }).filter(function (l) { return l.text; }) : [];
+    syncingFromLines = true;
+    if (textarea) textarea.value = rec.text;
+    handleTextInput();
+    syncingFromLines = false;
+    renderLineEditor();
+    lastOcrConfidence = rec.confidence == null ? null : Number(rec.confidence);
+    if (lastOcrConfidence != null) setOcrQuality(lastOcrConfidence, false);
+    else hideOcrQuality();
+    setReliableHint(false);
+    generateBraille();
+    setStatus(actionStatus, '已载入识别记录，可继续校对后生成盲文。', 'ok');
+    focusText();
+  }
+
+  function deleteHistoryRecord(id) {
+    if (!window.confirm('确定删除这条识别记录吗？')) return;
+    historyRecords = historyRecords.filter(function (r) { return r.id !== id; });
+    persistHistory();
+    renderHistory();
+    setStatus(actionStatus, '已删除该条识别记录。', 'ok');
+  }
+
+  function clearHistory() {
+    if (!historyRecords.length) return;
+    if (!window.confirm('确定清空全部本机识别记录吗？此操作不可恢复。')) return;
+    historyRecords = [];
+    persistHistory();
+    renderHistory();
+    setStatus(actionStatus, '已清空本机识别记录。', 'ok');
+  }
+
+  function finishRecognition() {
+    ocrBusy = false;
+    hideProgress();
+    updateOcrButtons();
+  }
+
+  function hideOcrQuality() {
+    if (!ocrQuality) return;
+    ocrQuality.hidden = true;
+    ocrQuality.textContent = '';
+    ocrQuality.className = 'life-ocr-quality';
+  }
+
+  function setOcrQuality(confidence, retried, prefix) {
+    if (!ocrQuality) return;
+    if (confidence == null || isNaN(confidence)) { hideOcrQuality(); return; }
+    var pct = Math.max(0, Math.min(100, Math.round(confidence)));
+    var level = pct >= 80 ? 'high' : (pct >= 60 ? 'mid' : 'low');
+    var label = level === 'high' ? '仅供参考，请校对' : (level === 'mid' ? '建议校对' : '建议逐字校对或换图重试');
+    ocrQuality.hidden = false;
+    ocrQuality.className = 'life-ocr-quality is-' + level;
+    ocrQuality.textContent = (prefix || '引擎置信度') + ' ' + pct + '% · ' + label + (retried ? ' · 已自动重试' : '');
+  }
+
+  function cleanOcrText(raw) {
+    return String(raw || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/[\uFF21-\uFF3A\uFF41-\uFF5A\uFF10-\uFF19]/g, function (ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/([\u3400-\u4dbf\u4e00-\u9fff])[ \t]+(?=[\u3400-\u4dbf\u4e00-\u9fff])/g, '$1')
+      .replace(/([\u3400-\u4dbf\u4e00-\u9fff])[ \t]+(?=[0-9A-Za-z])/g, '$1')
+      .replace(/([0-9A-Za-z])[ \t]+(?=[\u3400-\u4dbf\u4e00-\u9fff])/g, '$1')
+      .replace(/([0-9])[ \t]+(?=[0-9])/g, '$1')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/^[|｜_~`^]+\s*|\s*[|｜_~`^]+$/g, '')
+      .trim();
+  }
+
+  function startRecognition() {
+    if (ocrBusy) return;
+    if (ocrMode === 'braille') {
+      startBrailleRecognition();
+      return;
+    }
+    if (!imageState || !imageState.blob) {
+      setStatus(ocrStatus, '请先选择、拖拽或拍摄一张图片；也可以直接手动输入文字。', 'warn');
+      focusText();
+      return;
+    }
+    ocrBusy = true;
+    ocrCancelled = false;
+    ocrToken += 1;
+    var token = ocrToken;
+    setUploadMessage('', '');
+    hideOcrQuality();
+    setReliableHint(false);
+    ocrLines = [];
+    syncingFromLines = false;
+    renderLineEditor();
+    lastProgressPct = 0;
+    setProgress(0, '正在准备本地 PP-OCR 引擎…', true, true);
+    setStatus(ocrStatus, '正在加载本地 PP-OCR 引擎与模型（首次约 30 MB，之后会优先读取浏览器缓存，图片不会上传）…', '');
+    updateOcrButtons();
+
+    waitForSw().then(function () {
+      return isModelCached();
+    }).then(function (cached) {
+      if (ocrCancelled || token !== ocrToken) return null;
+      if (cached) setProgress(2, '检测到本地模型缓存，正在快速加载…', true);
+      return loadOcrScript(function (pct, label) {
+        if (ocrCancelled || token !== ocrToken) return;
+        setProgress(pct, label, true);
+      });
+    }).then(function (vendor) {
+      if (ocrCancelled || token !== ocrToken) return null;
+      if (!vendor || !vendor.available) {
+        var reason = vendor && vendor.reason ? vendor.reason : '当前环境不支持本地 PP-OCR。';
+        throw new Error(reason);
+      }
+      setProgress(6, '正在加载本地 PP-OCR 模型…', true);
+      return vendor.recognize(imageState.blob, {
+        onProgress: function (progress, status) {
+          if (ocrCancelled || token !== ocrToken) return;
+          handleVendorProgress(progress, status);
+        },
+        onRetry: function () {
+          if (ocrCancelled || token !== ocrToken) return;
+          setProgress(72, '首次识别置信度较低，正在自动重试…', true);
+          setStatus(ocrStatus, '首次识别置信度较低，正在用稀疏文本模式自动重试…', 'warn');
+        }
+      }).then(function (result) {
+        if (ocrCancelled || token !== ocrToken) return null;
+        return result;
+      });
+    }).then(function (result) {
+      if (!result || ocrCancelled || token !== ocrToken) return;
+      var text = cleanOcrText(result.text);
+      if (!text) {
+        throw new Error('未从图片中识别到文字。请尝试更清晰、水平的图片，或直接手动输入。');
+      }
+      var conf = result.confidence;
+      var retried = !!result.retried;
+      lastOcrConfidence = conf == null ? null : Number(conf);
+      lastOcrRetried = retried;
+      var lines = [];
+      if (Array.isArray(result.lines) && result.lines.length) {
+        lines = result.lines.map(function (line) {
+          return {
+            text: cleanOcrText(line && line.text != null ? line.text : ''),
+            confidence: line && typeof line.confidence === 'number' ? line.confidence : null
+          };
+        }).filter(function (line) { return line.text; });
+      }
+      if (!lines.length) {
+        lines = text.split('\n').map(function (line) { return { text: line, confidence: null }; }).filter(function (line) { return line.text; });
+      }
+      ocrLines = lines;
+      syncingFromLines = true;
+      textarea.value = text;
+      handleTextInput();
+      syncingFromLines = false;
+      renderLineEditor();
+      finishRecognition();
+      generateBraille();
+      setOcrQuality(conf, retried);
+      setReliableHint(conf != null && conf < 60);
+      if (lastResult) {
+        if (conf != null && conf < 60) {
+          setStatus(ocrStatus, '识别完成，但引擎置信度偏低（' + Math.round(conf) + '%）；请重点校对文本，或点击「重新框选 / 校正图片」后再识别。', 'warn');
+        } else {
+          setStatus(ocrStatus, '识别完成' + (conf != null ? '（引擎置信度 ' + Math.round(conf) + '%）' : '') + '，已自动生成盲文；可逐行校对或点击「重新框选 / 校正图片」调整。', 'ok');
+        }
+      } else {
+        setStatus(ocrStatus, '识别完成，但自动生成盲文失败，请校对后点击「生成盲文」。', 'warn');
+      }
+      focusText();
+    }).catch(function (err) {
+      if (ocrCancelled || token !== ocrToken) return;
+      var msg = err && err.message ? err.message : '识别失败，请重试或手动输入。';
+      finishRecognition();
+      hideOcrQuality();
+      setReliableHint(!!imageState);
+      setStatus(ocrStatus, '无法自动识别：' + msg + ' 可点击「重新框选 / 校正图片」后重试。', 'error');
+      focusText();
+    });
+  }
+
+  /* ================= 盲文拍照识别 ================= */
+
+  function startBrailleRecognition() {
+    if (ocrBusy) return;
+    if (!imageState || !imageState.blob) {
+      setStatus(ocrStatus, '请先选择、拖拽或拍摄一张盲文卡片图片；也可以直接输入文字。', 'warn');
+      focusText();
+      return;
+    }
+    if (!window.BraillePhoto || typeof window.BraillePhoto.recognize !== 'function') {
+      setStatus(ocrStatus, '盲文识别模块未加载，请刷新页面后重试。', 'error');
+      return;
+    }
+    ocrBusy = true;
+    ocrCancelled = false;
+    ocrToken += 1;
+    var token = ocrToken;
+    setUploadMessage('', '');
+    hideOcrQuality();
+    setReliableHint(false);
+    ocrLines = [];
+    syncingFromLines = false;
+    renderLineEditor();
+    lastProgressPct = 0;
+    setProgress(0, '正在准备本地盲文点位识别…', true, true);
+    setStatus(ocrStatus, '正在本地识别盲文卡片点位（图片不会上传）…', '');
+    updateOcrButtons();
+    window.BraillePhoto.recognize(imageState.blob, {
+      onProgress: function (pct, label) {
+        if (ocrCancelled || token !== ocrToken) return;
+        var p = Math.max(0, Math.min(99, Math.round(Number(pct) || 0)));
+        setProgress(p, label || '正在识别盲文点位…', true);
+      }
+    }).then(function (res) {
+      if (ocrCancelled || token !== ocrToken) return;
+      finishBrailleRecognition(res);
+    }).catch(function (err) {
+      if (ocrCancelled || token !== ocrToken) return;
+      finishRecognition();
+      hideOcrQuality();
+      setReliableHint(!!imageState);
+      var msg = err && err.message ? err.message : '请重试或更换更清晰的图片。';
+      setStatus(ocrStatus, '无法识别盲文：' + msg + ' 可点击「重新框选 / 校正图片」后重试。', 'error');
+      focusText();
+    });
+  }
+
+  function buildBrailleResultHTML(res) {
+    var cellsFn = (window.UI && typeof window.UI.cellsHTML === 'function') ? window.UI.cellsHTML : null;
+    var linesHTML = (res.lines || []).map(function (line, li) {
+      var cellsHTML = '';
+      if (cellsFn && line.cells && line.cells.length) {
+        cellsHTML = '<div class="life-cells bp-cells" aria-hidden="true">' +
+          cellsFn(line.cells, { gaps: line.gaps, size: 'sm' }) + '</div>';
+      }
+      var tokensHTML = (line.tokens || []).map(function (t, ti) {
+        if (t.kind === 'space') return '<span class="bp-space" aria-hidden="true">空格</span>';
+        if (t.kind === 'syllable') {
+          var chars = (t.chars || []).slice(0, 8);
+          var cands = chars.map(function (ch, ci) {
+            return '<button type="button" class="bp-cand' + (ci === 0 ? ' is-active' : '') + '" data-no-tts ' +
+              'data-bp-line="' + li + '" data-bp-token="' + ti + '" data-bp-char="' + esc(ch) + '" ' +
+              'aria-pressed="' + (ci === 0 ? 'true' : 'false') + '">' + esc(ch) + '</button>';
+          }).join('');
+          return '<span class="bp-token bp-syl" data-bp-token="' + ti + '">' +
+            '<span class="bp-char">' + esc(t.chosen || '') + '</span>' +
+            '<span class="bp-py">' + esc(t.marked || '') + '</span>' +
+            '<span class="bp-cands" aria-label="汉字候选">' + cands + '</span>' +
+          '</span>';
+        }
+        if (t.kind === 'unknown') {
+          return '<span class="bp-token bp-unknown" data-bp-token="' + ti + '">' +
+            '<span class="bp-char">□</span>' +
+            '<span class="bp-py">点位 ' + esc((t.pts || []).join('')) + '</span>' +
+          '</span>';
+        }
+        var label = t.kind === 'number' ? '数字' : (t.kind === 'letter' ? '字母' : '标点');
+        return '<span class="bp-token bp-other" data-bp-token="' + ti + '">' +
+          '<span class="bp-char">' + esc(t.text || '') + '</span>' +
+          '<span class="bp-py">' + label + '</span>' +
+        '</span>';
+      }).join('');
+      return '<article class="bp-line" data-bp-line="' + li + '">' +
+        '<div class="bp-line-head"><b>第 ' + (li + 1) + ' 行</b><span>' + (line.cells ? line.cells.length : 0) + ' 方</span></div>' +
+        cellsHTML +
+        '<p class="bp-pinyin">拼音：' + esc(line.pinyin || '') + '</p>' +
+        '<div class="bp-tokens">' + tokensHTML + '</div>' +
+      '</article>';
+    }).join('');
+    var warns = Array.isArray(res.warnings) ? res.warnings : [];
+    var warnHTML = warns.length
+      ? '<div class="bp-warns" role="note">' + warns.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join('') + '</div>'
+      : '';
+    var summary = '共 ' + (res.lines ? res.lines.length : 0) + ' 行 · ' + (res.cellCount || 0) + ' 方 · 识别置信度 ' +
+      Math.round(res.confidence || 0) + '%';
+    return '<div class="life-ocr-result-head">' +
+        '<h3>盲文识别结果</h3>' +
+        '<span>' + esc(summary) + '</span>' +
+      '</div>' +
+      warnHTML +
+      '<p class="bp-summary">盲文点位、拼音和汉字候选已列出；点击候选字可替换同音字。</p>' +
+      linesHTML;
+  }
+
+  function finishBrailleRecognition(res) {
+    finishRecognition();
+    lastBrailleResult = res;
+    lastOcrConfidence = res.confidence;
+    lastOcrRetried = false;
+    var text = res.text || '';
+    if (textarea) textarea.value = text;
+    analyzeText(text);
+    var exportResult = {
+      cells: res.cells || [],
+      gaps: res.gaps || [],
+      groups: [],
+      warns: res.warnings || []
+    };
+    lastResult = {
+      result: exportResult,
+      text: text,
+      unicode: brailleUnicode(exportResult)
+    };
+    if (resultArea) resultArea.innerHTML = buildBrailleResultHTML(res);
+    setOcrQuality(res.confidence, false, '识别置信度');
+    var low = (res.confidence != null && res.confidence < 78) || text.indexOf('□') !== -1;
+    setReliableHint(low);
+    setStatus(generateStatus, '', '');
+    setStatus(actionStatus, '', '');
+    setStatus(ocrStatus, '盲文识别完成（识别置信度 ' + Math.round(res.confidence || 0) + '%，共 ' +
+      (res.lines ? res.lines.length : 0) + ' 行、' + (res.cellCount || 0) + ' 方）；可点击候选字校对，或点击「重新框选 / 校正图片」调整。', low ? 'warn' : 'ok');
+    updateActionButtons();
+    focusText();
+  }
+
+  function selectBrailleCandidate(lineIdx, tokenIdx, ch) {
+    if (!lastBrailleResult || !lastBrailleResult.lines) return;
+    var line = lastBrailleResult.lines[lineIdx];
+    if (!line || !line.tokens) return;
+    var tok = line.tokens[tokenIdx];
+    if (!tok || tok.kind !== 'syllable') return;
+    tok.chosen = ch;
+    if (window.BraillePhoto && typeof window.BraillePhoto.toneForChar === 'function') {
+      var nextTone = window.BraillePhoto.toneForChar(tok.base, ch, tok.tone);
+      if (nextTone && nextTone !== tok.tone) {
+        tok.tone = nextTone;
+        tok.marked = (window.Scheme && window.Scheme.toneMark) ? window.Scheme.toneMark(tok.base + nextTone) : (tok.base + nextTone);
+      }
+    }
+    if (tok.chars) {
+      var at = tok.chars.indexOf(ch);
+      if (at > 0) {
+        tok.chars = tok.chars.slice();
+        tok.chars.splice(at, 1);
+        tok.chars.unshift(ch);
+      }
+    }
+    line.text = window.BraillePhoto.tokensText(line.tokens);
+    line.pinyin = window.BraillePhoto.tokensPinyin(line.tokens);
+    lastBrailleResult.text = lastBrailleResult.lines.map(function (l) { return l.text; }).join('\n');
+    lastBrailleResult.pinyin = lastBrailleResult.lines.map(function (l) { return l.pinyin; }).join('\n');
+    if (textarea) textarea.value = lastBrailleResult.text;
+    if (lastResult) lastResult.text = lastBrailleResult.text;
+    if (resultArea) {
+      var lineEl = resultArea.querySelector('.bp-line[data-bp-line="' + lineIdx + '"]');
+      if (lineEl) {
+        var tokenEl = lineEl.querySelector('[data-bp-token="' + tokenIdx + '"]');
+        if (tokenEl) {
+          var charEl = tokenEl.querySelector('.bp-char');
+          if (charEl) charEl.textContent = ch;
+          var tokPyEl = tokenEl.querySelector('.bp-py');
+          if (tokPyEl && tok.marked) tokPyEl.textContent = tok.marked;
+          var btns = tokenEl.querySelectorAll('.bp-cand');
+          Array.prototype.forEach.call(btns, function (b) {
+            var on = b.getAttribute('data-bp-char') === ch;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
+        var pyEl = lineEl.querySelector('.bp-pinyin');
+        if (pyEl) pyEl.textContent = '拼音：' + line.pinyin;
+      }
+    }
+    analyzeText(lastBrailleResult.text);
+    updateActionButtons();
+    setStatus(actionStatus, '已选择「' + ch + '」，识别文字已更新。', 'ok');
+  }
+
+  function cancelRecognition() {
+    if (!ocrBusy) return;
+    ocrCancelled = true;
+    ocrToken += 1;
+    try {
+      if (window.LifeOcrVendor && typeof window.LifeOcrVendor.cancel === 'function') {
+        window.LifeOcrVendor.cancel();
+      }
+    } catch (e) {}
+    finishRecognition();
+    hideOcrQuality();
+    setReliableHint(false);
+    setStatus(ocrStatus, ocrMode === 'braille'
+      ? '已取消识别。可以点击「重新识别」，或直接输入文字。'
+      : '已取消识别。可以点击「重新识别」，或直接手动输入文字。', 'warn');
+    focusText();
+  }
+
+  /* ================= 文本校对、检查与统计 ================= */
+
+  function countChars(text) {
+    var compact = String(text || '').replace(/\s+/g, '');
+    if (typeof Array.from === 'function') return Array.from(compact).length;
+    return compact.length;
+  }
+
+  function addCount(map, key) {
+    if (!key) return;
+    map[key] = (map[key] || 0) + 1;
+  }
+
+  function formatMap(map) {
+    var keys = Object.keys(map || {});
+    if (!keys.length) return '';
+    return keys.map(function (k) {
+      return k + (map[k] > 1 ? '×' + map[k] : '');
+    }).join('、');
+  }
+
+  function formatList(list) {
+    if (!list || !list.length) return '';
+    var map = {};
+    list.forEach(function (item) { addCount(map, item); });
+    return formatMap(map);
+  }
+
+  function scanUnsupported(text) {
+    var result = { circled: {}, greek: {}, punct: {}, han: {} };
+    var MAP = window.PINYIN_MAP || null;
+    var chars = (typeof Array.from === 'function') ? Array.from(String(text || '')) : String(text || '').split('');
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (/\s/.test(ch)) continue;
+      if (ch === '…' && chars[i + 1] === '…') { i++; continue; }
+      if (ch === '—' && chars[i + 1] === '—') { i++; continue; }
+      if (/[0-9A-Za-z]/.test(ch)) continue;
+      if (CIRCLED_RE.test(ch)) { addCount(result.circled, ch); continue; }
+      if (GREEK_RE.test(ch)) { addCount(result.greek, ch); continue; }
+      if (HAN_RE.test(ch)) {
+        if (!MAP || !Object.prototype.hasOwnProperty.call(MAP, ch)) addCount(result.han, ch);
+        continue;
+      }
+      if (SUPPORTED_PUNCT[ch]) continue;
+      addCount(result.punct, ch);
+    }
+    return result;
+  }
+
+  function analyzeText(text) {
+    var value = String(text == null ? '' : text);
+    var count = countChars(value);
+    if (charCountEl) {
+      charCountEl.textContent = count + ' 字';
+      charCountEl.classList.remove('is-over');
+    }
+
+    var digitMatches = value.match(/[0-9]+/g) || [];
+    var letterMatches = value.match(/[A-Za-z]+/g) || [];
+    if (digitCountEl) digitCountEl.textContent = digitMatches.length + ' 处';
+    if (digitItemsEl) {
+      digitItemsEl.textContent = formatList(digitMatches) || '无';
+      digitItemsEl.classList.toggle('is-empty', !digitMatches.length);
+    }
+    if (digitCheck) digitCheck.classList.toggle('has-items', !!digitMatches.length);
+    if (letterCountEl) letterCountEl.textContent = letterMatches.length + ' 处';
+    if (letterItemsEl) {
+      letterItemsEl.textContent = formatList(letterMatches) || '无';
+      letterItemsEl.classList.toggle('is-empty', !letterMatches.length);
+    }
+    if (letterCheck) letterCheck.classList.toggle('has-items', !!letterMatches.length);
+
+    var unsupported = scanUnsupported(value);
+    var circledText = formatMap(unsupported.circled);
+    var greekText = formatMap(unsupported.greek);
+    var punctText = formatMap(unsupported.punct);
+    var hanText = formatMap(unsupported.han);
+    var totalUnsupported = 0;
+    [unsupported.circled, unsupported.greek, unsupported.punct, unsupported.han].forEach(function (map) {
+      Object.keys(map).forEach(function (k) { totalUnsupported += map[k]; });
+    });
+    if (unsupportedCountEl) unsupportedCountEl.textContent = totalUnsupported + ' 处';
+    if (unsupportedCheck) unsupportedCheck.classList.toggle('has-items', totalUnsupported > 0);
+    var unsupportedTexts = {
+      circled: circledText || '无',
+      greek: greekText || '无',
+      punct: punctText || '无',
+      han: hanText || '无'
+    };
+    var unsupportedEls = {
+      circled: unsupportedCircledEl,
+      greek: unsupportedGreekEl,
+      punct: unsupportedPunctEl,
+      han: unsupportedHanEl
+    };
+    Object.keys(unsupportedEls).forEach(function (key) {
+      var el = unsupportedEls[key];
+      if (el) el.textContent = unsupportedTexts[key];
+      var row = unsupportedRows[key];
+      if (row) row.classList.toggle('has-items', unsupportedTexts[key] !== '无');
+    });
+
+    if (precheckSummary) {
+      var notes = [];
+      if (digitMatches.length) notes.push('数字串 ' + digitMatches.length + ' 处');
+      if (letterMatches.length) notes.push('字母串 ' + letterMatches.length + ' 处');
+      if (totalUnsupported) notes.push('暂不支持 ' + totalUnsupported + ' 处');
+      precheckSummary.textContent = notes.length ? notes.join(' · ') : '未发现需注意内容';
+      precheckSummary.classList.toggle('has-issues', totalUnsupported > 0);
+      precheckSummary.classList.toggle('has-info', totalUnsupported === 0 && (digitMatches.length > 0 || letterMatches.length > 0));
+    }
+  }
+
+  function setResultPlaceholder(message) {
+    if (!resultArea) return;
+    resultArea.innerHTML = '<p class="life-muted">' + esc(message || '选择或拍摄图片后会自动生成盲文；也可以手动输入后点击「生成盲文」。') + '</p>';
+  }
+
+  function updateActionButtons() {
+    var text = textarea ? textarea.value : '';
+    var hasResult = !!lastResult;
+    if (copyUnicodeBtn) copyUnicodeBtn.disabled = !hasResult;
+    if (downloadBtn) downloadBtn.disabled = !hasResult;
+    if (copyTextBtn) copyTextBtn.disabled = !text;
+    if (exportPointsBtn) exportPointsBtn.disabled = !hasResult;
+    if (saveHistoryBtn) saveHistoryBtn.disabled = !text;
+    if (readTextBtn) {
+      readTextBtn.disabled = !text;
+      if (!text && readingText) stopReading();
+    }
+    if (clearResultBtn) clearResultBtn.disabled = !text && !hasResult;
+  }
+
+  function handleTextInput() {
+    var text = textarea ? textarea.value : '';
+    if (readingText) stopReading();
+    if (!syncingFromLines && ocrLines.length) {
+      ocrLines = [];
+      renderLineEditor();
+    }
+    analyzeText(text);
+    if (ocrMode === 'braille' && lastBrailleResult) {
+      lastBrailleResult.text = text;
+      if (lastResult) lastResult.text = text;
+      updateActionButtons();
+      return;
+    }
+    if (lastResult) {
+      lastResult = null;
+      setResultPlaceholder('文本已修改，请重新点击「生成盲文」。');
+      setStatus(generateStatus, '', '');
+      setStatus(actionStatus, '', '');
+    }
+    updateActionButtons();
+  }
+
+  /* ================= 生成盲文与结果渲染 ================= */
+
+  function buildWords(text) {
+    return String(text || '').trim().split(/\s+/).filter(function (chunk) {
+      return chunk.length > 0;
+    }).map(function (chunk) {
+      return { text: chunk, chars: [] };
+    });
+  }
+
+  function pinyinOf(charEntry) {
+    if (!charEntry) return '';
+    var p = charEntry.p == null ? '' : String(charEntry.p);
+    if (!p) return '';
+    if (window.Scheme && typeof window.Scheme.toneMark === 'function') {
+      try {
+        var marked = window.Scheme.toneMark(p);
+        if (marked) return marked;
+      } catch (e) {}
+    }
+    return p;
+  }
+
+  function brailleUnicode(result) {
+    if (!result || !Array.isArray(result.cells) || !window.LifeBraille) return '';
+    var arr = [];
+    for (var i = 0; i < result.cells.length; i++) {
+      if (i > 0 && result.gaps && result.gaps[i]) arr.push([]);
+      arr.push(result.cells[i]);
+    }
+    return window.LifeBraille.toUnicode(arr);
+  }
+
+  function groupTypeLabel(type) {
+    if (type === 'han') return '汉字';
+    if (type === 'number') return '数字（附录 B）';
+    if (type === 'letter') return '字母（附录 C）';
+    if (type === 'punct') return '标点';
+    return '符号';
+  }
+
+  function alnumNoteHTML(group) {
+    if (!group) return '';
+    if (group.type === 'number') {
+      var sign = '⠼';
+      try {
+        if (window.Scheme && window.Scheme.DIGIT_SIGN) {
+          sign = window.LifeBraille.toUnicode([window.Scheme.DIGIT_SIGN]) || sign;
+        }
+      } catch (e) {}
+      var digits = String(group.text || '').split('').join(' + ');
+      return '<div class="life-ocr-alnum">' +
+        '<p><b>数字符 ' + esc(sign) + ' + ' + esc(digits) + '</b></p>' +
+        '<p>说明：数字串「' + esc(group.text) + '」前只加一次数字符，逐位写 ' + esc(digits) +
+        '，不加空方；数字符提示后面按数字读。</p>' +
+      '</div>';
+    }
+    if (group.type === 'letter') {
+      var text = String(group.text || '');
+      var letters = text.split('').join(' + ');
+      var segs = text.match(/[A-Z]+|[a-z]+/g) || [text];
+      var segsText = segs.map(function (seg) {
+        var segUpper = seg.charAt(0) >= 'A' && seg.charAt(0) <= 'Z';
+        return (segUpper ? '大写字母号' : '小写字母号') + ' + ' + seg.split('').join(' + ');
+      }).join('，');
+      var mixed = /[a-z]/.test(text) && /[A-Z]/.test(text);
+      return '<div class="life-ocr-alnum">' +
+        '<p><b>' + esc(segsText) + '</b></p>' +
+        '<p>说明：字母串「' + esc(text) + '」' + (mixed ? '按大小写分段加字母号，' : '在串首加一次' + (text.charAt(0) >= 'A' && text.charAt(0) <= 'Z' ? '大写字母号' : '小写字母号') + '，') +
+        '再逐字母写 ' + esc(letters) +
+        '；9.2 注不产生混淆时可省略字母号，本板块默认加。</p>' +
+      '</div>';
+    }
+    return '';
+  }
+
+  function buildResultHTML(result, text) {
+    var cellsFn = (window.UI && typeof window.UI.cellsHTML === 'function') ? window.UI.cellsHTML : null;
+    var groups = Array.isArray(result.groups) ? result.groups : [];
+    var gapCount = 0;
+    if (Array.isArray(result.gaps)) {
+      result.gaps.forEach(function (g) { if (g) gapCount++; });
+    }
+
+    var flatHTML = '';
+    if (result.cells && result.cells.length && cellsFn) {
+      var flatCells = cellsFn(result.cells, { gaps: result.gaps, size: 'sm' });
+      flatHTML = '<div class="life-ocr-flat">' +
+        '<h3>整句盲文点位</h3>' +
+        '<div class="life-cells" aria-hidden="true">' + flatCells + '</div>' +
+        '<div class="life-cells-legend">' +
+          '<span class="life-space-mark">空方</span>' +
+          '<span class="life-dot-key"><i class="on"></i>凸点</span>' +
+          '<span class="life-dot-key"><i></i>空点</span>' +
+          '<span>词间空方用空位表示</span>' +
+        '</div>' +
+        '<p class="life-sr-only">整句盲文点位，共 ' + result.cells.length + ' 方，包含 ' + gapCount + ' 处空方。</p>' +
+      '</div>';
+    } else if (result.cells && result.cells.length && !cellsFn) {
+      flatHTML = '<p class="life-warning">点位渲染组件 UI 未加载，无法显示整句盲文方。</p>';
+    } else {
+      flatHTML = '<p class="life-warning">未能生成任何盲文点位，请查看下方生成提示。</p>';
+    }
+
+    var startIndex = 0;
+    var groupHTML = groups.map(function (group, groupIndex) {
+      var cells = Array.isArray(group.cells) ? group.cells : [];
+      var gapBefore = false;
+      if (cells.length) {
+        gapBefore = startIndex > 0 && !!(result.gaps && result.gaps[startIndex]);
+        startIndex += cells.length;
+      }
+      var charsHTML = '';
+      if (group.chars && group.chars.length) {
+        charsHTML = '<div class="life-ocr-chars">' + group.chars.map(function (entry) {
+          return '<span class="life-ocr-char"><span class="life-ocr-char-han">' + esc(entry.c) +
+            '</span><span class="life-ocr-char-py">' + esc(pinyinOf(entry)) + '</span></span>';
+        }).join('') + '</div>';
+      }
+      var cellsHTML = '';
+      if (cells.length && cellsFn) {
+        cellsHTML = '<div class="life-ocr-group-cells" aria-hidden="true">' +
+          (gapBefore ? '<span class="life-space-mark" aria-hidden="true">空方</span>' : '') +
+          cellsFn(cells, { gaps: null, size: 'sm' }) +
+        '</div>';
+      } else if (cells.length && !cellsFn) {
+        cellsHTML = '<p class="life-warning">点位渲染组件 UI 未加载，无法显示本组点位。</p>';
+      } else {
+        cellsHTML = '<p class="life-warning">本组未生成点位。</p>';
+      }
+      var detailHTML = '';
+      if (Array.isArray(group.detail) && group.detail.length) {
+        detailHTML = '<ul class="life-ocr-group-detail">' + group.detail.map(function (line) {
+          return '<li>' + esc(line) + '</li>';
+        }).join('') + '</ul>';
+      }
+      var desc = '第 ' + (groupIndex + 1) + ' 组 ' + groupTypeLabel(group.type) + '「' + (group.text || '') + '」' +
+        (cells.length ? '，共 ' + cells.length + ' 方' : '，未生成点位') +
+        (gapBefore ? '，组前有空方' : '') + '。';
+      return '<article class="life-ocr-group">' +
+        '<div class="life-ocr-group-head">' +
+          '<span class="life-ocr-group-type">' + esc(groupTypeLabel(group.type)) + '</span>' +
+          '<b class="life-ocr-group-text">' + esc(group.text || '（无文字）') + '</b>' +
+        '</div>' +
+        charsHTML +
+        cellsHTML +
+        alnumNoteHTML(group) +
+        detailHTML +
+        '<p class="life-sr-only">' + esc(desc) + '</p>' +
+      '</article>';
+    }).join('');
+
+    var warns = Array.isArray(result.warns) ? result.warns : [];
+    var unsupported = Array.isArray(result.unsupported) ? result.unsupported : [];
+    var warnHTML = '<section class="life-ocr-warns" aria-labelledby="ocrWarnTitle">' +
+      '<h3 id="ocrWarnTitle">生成提示（warns）</h3>' +
+      (warns.length
+        ? '<ul>' + warns.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>'
+        : '<p class="life-muted">无额外生成提示。</p>') +
+      (unsupported.length
+        ? '<p class="life-muted">未支持字符：' + esc(unsupported.join('、')) + '</p>'
+        : '') +
+    '</section>';
+
+    var summary = '原文 ' + countChars(text) + ' 字；共 ' + (result.cells ? result.cells.length : 0) +
+      ' 方，' + gapCount + ' 处空方。';
+
+    return '<div class="life-ocr-result-head">' +
+        '<h3>基础拼写结果</h3>' +
+        '<span>' + esc(summary) + '</span>' +
+      '</div>' +
+      flatHTML +
+      (groupHTML ? '<div class="life-ocr-group-list">' + groupHTML + '</div>' : '') +
+      warnHTML;
+  }
+
+  function generateBraille() {
+    if (!textarea) return;
+    var text = textarea.value || '';
+    if (!text.trim()) {
+      setStatus(generateStatus, '请先输入、粘贴或识别印刷文字，再点击「生成盲文」。', 'warn');
+      focusText();
+      return;
+    }
+    if (!window.LifeBraille || typeof window.LifeBraille.render !== 'function') {
+      lastResult = null;
+      resultArea.innerHTML = '<p class="life-warning">盲文适配层 LifeBraille 未加载，无法生成结果。</p>';
+      setStatus(generateStatus, '生成失败：LifeBraille 未加载。', 'error');
+      updateActionButtons();
+      return;
+    }
+    var result;
+    try {
+      result = window.LifeBraille.render(buildWords(text), {});
+    } catch (e) {
+      lastResult = null;
+      resultArea.innerHTML = '<p class="life-warning">生成失败：' +
+        esc(e && e.message ? e.message : '未知错误') + '</p>';
+      setStatus(generateStatus, '生成失败，请检查输入或稍后重试。', 'error');
+      updateActionButtons();
+      return;
+    }
+    if (!result || !Array.isArray(result.groups)) {
+      lastResult = null;
+      resultArea.innerHTML = '<p class="life-warning">生成失败：适配层未返回有效结果。</p>';
+      setStatus(generateStatus, '生成失败，请检查输入或稍后重试。', 'error');
+      updateActionButtons();
+      return;
+    }
+    lastResult = {
+      result: result,
+      text: text,
+      unicode: brailleUnicode(result)
+    };
+    resultArea.innerHTML = buildResultHTML(result, text);
+    setStatus(generateStatus, '已生成盲文结果（共 ' + result.cells.length + ' 方）。', 'ok');
+    setStatus(actionStatus, '', '');
+    updateActionButtons();
+  }
+
+  /* ================= 复制、下载与清空 ================= */
+
+  function fallbackCopy(value) {
+    try {
+      var temp = document.createElement('textarea');
+      temp.value = value;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(temp);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyValue(value, successMessage) {
+    if (!value) {
+      setStatus(actionStatus, '没有可复制的内容。', 'warn');
+      return;
+    }
+    function fail() {
+      setStatus(actionStatus, '复制失败，请手动选择文本后复制。', 'error');
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(value).then(function () {
+        setStatus(actionStatus, successMessage, 'ok');
+      }, function () {
+        if (fallbackCopy(value)) setStatus(actionStatus, successMessage, 'ok');
+        else fail();
+      });
+    } else if (fallbackCopy(value)) {
+      setStatus(actionStatus, successMessage, 'ok');
+    } else {
+      fail();
+    }
+  }
+
+  function downloadTextFile(filename, content, successMessage) {
+    try {
+      var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        throw new Error('当前浏览器不支持文件下载');
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 1000);
+      setStatus(actionStatus, successMessage || '已下载文件。', 'ok');
+    } catch (e) {
+      setStatus(actionStatus, '下载失败：' + (e && e.message ? e.message : '未知错误'), 'error');
+    }
+  }
+
+  function downloadTxt() {
+    if (!lastResult) {
+      setStatus(actionStatus, '请先点击「生成盲文」，再下载 TXT。', 'warn');
+      return;
+    }
+    var result = lastResult.result;
+    if (ocrMode === 'braille' && lastBrailleResult) {
+      var bLines = [
+        '国家通用盲文 · 盲文拍照识别',
+        '',
+        '识别文字：',
+        lastBrailleResult.text,
+        '',
+        '拼音：',
+        lastBrailleResult.pinyin || '',
+        '',
+        '盲文（Unicode）：',
+        lastResult.unicode,
+        '',
+        '共 ' + (lastBrailleResult.lines ? lastBrailleResult.lines.length : 0) + ' 行，' + (lastBrailleResult.cellCount || 0) + ' 方。'
+      ];
+      if (lastBrailleResult.warnings && lastBrailleResult.warnings.length) {
+        bLines.push('', '识别提示：');
+        lastBrailleResult.warnings.forEach(function (w) { bLines.push('- ' + w); });
+      }
+      downloadTextFile('盲文识别结果.txt', bLines.join('\r\n'), '已下载盲文识别结果 TXT。');
+      return;
+    }
+    var lines = [
+      '国家通用盲文 · 拍照转盲文（基础拼写）',
+      '',
+      '原文：',
+      lastResult.text,
+      '',
+      '盲文（Unicode）：',
+      lastResult.unicode,
+      '',
+      '说明：按基础拼写生成，可校对后使用。'
+    ];
+    var warns = Array.isArray(result.warns) ? result.warns : [];
+    if (warns.length) {
+      lines.push('', '生成提示（warns）：');
+      warns.forEach(function (w) { lines.push('- ' + w); });
+    }
+    downloadTextFile('盲文转写.txt', lines.join('\r\n'), '已下载 TXT 文件。');
+  }
+
+  function exportBraillePoints() {
+    if (!lastResult) {
+      setStatus(actionStatus, '请先点击「生成盲文」，再导出点位。', 'warn');
+      return;
+    }
+    var result = lastResult.result;
+    var cells = Array.isArray(result.cells) ? result.cells : [];
+    var gaps = Array.isArray(result.gaps) ? result.gaps : [];
+    var gapCount = 0;
+    gaps.forEach(function (g) { if (g) gapCount++; });
+    var lines = [
+      '国家通用盲文 · 盲文点位导出',
+      '',
+      '原文：',
+      lastResult.text,
+      '',
+      '盲文（Unicode）：',
+      lastResult.unicode,
+      '',
+      '共 ' + cells.length + ' 方，' + gapCount + ' 处空方。',
+      '',
+      '序号\t点位\t盲文\t备注'
+    ];
+    for (var i = 0; i < cells.length; i++) {
+      var pts = (cells[i] || []).slice().sort(function (a, b) { return a - b; }).join(' ');
+      var uni = '';
+      try {
+        if (window.LifeBraille && typeof window.LifeBraille.toUnicode === 'function') {
+          uni = window.LifeBraille.toUnicode([cells[i]]) || '';
+        }
+      } catch (e) {}
+      lines.push((i + 1) + '\t' + pts + '\t' + uni + '\t' + (i > 0 && gaps[i] ? '空方前' : ''));
+    }
+    var groups = Array.isArray(result.groups) ? result.groups : [];
+    if (groups.length) {
+      lines.push('', '分组说明：');
+      groups.forEach(function (g, gi) {
+        var chars = (g.chars || []).map(function (c) {
+          return c.c + (c.p ? '(' + c.p + ')' : '');
+        }).join(' ');
+        lines.push((gi + 1) + '. [' + groupTypeLabel(g.type) + '] ' + (g.text || '') +
+          (chars ? ' · ' + chars : '') + ' · ' + ((g.cells || []).length) + ' 方');
+      });
+    }
+    downloadTextFile('盲文点位.txt', lines.join('\r\n'), '已导出盲文点位文件。');
+  }
+
+  function clearAll() {
+    if (ocrBusy) cancelRecognition();
+    if (readingText) stopReading();
+    if (textarea) textarea.value = '';
+    lastResult = null;
+    lastBrailleResult = null;
+    ocrLines = [];
+    syncingFromLines = false;
+    lastOcrConfidence = null;
+    lastOcrRetried = false;
+    renderLineEditor();
+    hideOcrQuality();
+    setReliableHint(false);
+    analyzeText('');
+    setResultPlaceholder(modePlaceholder());
+    setStatus(generateStatus, '', '');
+    setStatus(actionStatus, '已清空文本与结果。', 'ok');
+    updateActionButtons();
+    focusText();
+  }
+
+  function stopReading() {
+    readingText = false;
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+    if (readTextBtn) readTextBtn.textContent = modeReadLabel();
+  }
+
+  function toggleReadText() {
+    if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      setStatus(actionStatus, '当前浏览器不支持语音朗读。', 'warn');
+      return;
+    }
+    if (readingText) {
+      stopReading();
+      setStatus(actionStatus, '已停止朗读。', '');
+      return;
+    }
+    var text = (lastResult && lastResult.text) || (textarea ? textarea.value : '');
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!text) {
+      setStatus(actionStatus, '没有可朗读的文字。', 'warn');
+      return;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.95;
+    u.pitch = 1;
+    try {
+      var voices = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/^zh/i.test(voices[i].lang || '')) { u.voice = voices[i]; break; }
+      }
+    } catch (e) {}
+    readingText = true;
+    if (readTextBtn) readTextBtn.textContent = '停止朗读';
+    u.onend = function () {
+      if (!readingText) return;
+      readingText = false;
+      if (readTextBtn) readTextBtn.textContent = modeReadLabel();
+      setStatus(actionStatus, '朗读结束。', 'ok');
+    };
+    u.onerror = function () {
+      if (!readingText) return;
+      readingText = false;
+      if (readTextBtn) readTextBtn.textContent = modeReadLabel();
+      setStatus(actionStatus, '朗读中断，请重试。', 'warn');
+    };
+    try {
+      window.speechSynthesis.speak(u);
+      setStatus(actionStatus, ocrMode === 'braille' ? '正在朗读识别结果。' : '正在朗读原文。', 'ok');
+    } catch (e) {
+      readingText = false;
+      if (readTextBtn) readTextBtn.textContent = modeReadLabel();
+      setStatus(actionStatus, '朗读失败：' + (e && e.message ? e.message : '未知错误'), 'error');
+    }
+  }
+
+  /* ================= 事件绑定与初始化 ================= */
+
+  if (modePrintBtn) modePrintBtn.addEventListener('click', function () { setOcrMode('print'); });
+  if (modeBrailleBtn) modeBrailleBtn.addEventListener('click', function () { setOcrMode('braille'); });
+  if (resultArea) {
+    resultArea.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.bp-cand') : null;
+      if (!btn) return;
+      selectBrailleCandidate(
+        Number(btn.getAttribute('data-bp-line')),
+        Number(btn.getAttribute('data-bp-token')),
+        btn.getAttribute('data-bp-char')
+      );
+    });
+  }
+  if (pickBtn) {
+    pickBtn.addEventListener('click', function () {
+      if (!ocrBusy && fileInput) fileInput.click();
+    });
+  }
+  if (cameraBtn) {
+    cameraBtn.addEventListener('click', function () {
+      if (!ocrBusy && cameraInput) cameraInput.click();
+    });
+  }
+  if (fileInput) {
+    fileInput.addEventListener('change', function () {
+      var file = fileInput.files && fileInput.files[0];
+      handleFile(file);
+    });
+  }
+  if (cameraInput) {
+    cameraInput.addEventListener('change', function () {
+      var file = cameraInput.files && cameraInput.files[0];
+      handleFile(file);
+    });
+  }
+  if (dropzone) {
+    ['dragenter', 'dragover'].forEach(function (evtName) {
+      dropzone.addEventListener(evtName, function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        dropzone.classList.add('is-drag');
+      });
+    });
+    ['dragleave', 'dragend'].forEach(function (evtName) {
+      dropzone.addEventListener(evtName, function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        dropzone.classList.remove('is-drag');
+      });
+    });
+    dropzone.addEventListener('drop', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dropzone.classList.remove('is-drag');
+      var files = ev.dataTransfer && ev.dataTransfer.files ? ev.dataTransfer.files : null;
+      if (files && files.length) handleFile(files[0]);
+    });
+  }
+  if (removeImageBtn) removeImageBtn.addEventListener('click', removeImage);
+  if (ocrStartBtn) ocrStartBtn.addEventListener('click', startRecognition);
+  if (ocrCancelBtn) ocrCancelBtn.addEventListener('click', cancelRecognition);
+  if (focusTextBtn) focusTextBtn.addEventListener('click', focusText);
+  if (textarea) textarea.addEventListener('input', handleTextInput);
+  if (generateBtn) generateBtn.addEventListener('click', generateBraille);
+  if (copyUnicodeBtn) {
+    copyUnicodeBtn.addEventListener('click', function () {
+      if (!lastResult) return;
+      copyValue(lastResult.unicode, ocrMode === 'braille' ? '已复制盲文点位 Unicode。' : '已复制 Unicode 盲文。');
+    });
+  }
+  if (copyTextBtn) {
+    copyTextBtn.addEventListener('click', function () {
+      copyValue(textarea ? textarea.value : '', ocrMode === 'braille' ? '已复制识别文字。' : '已复制原文。');
+    });
+  }
+  if (readTextBtn) readTextBtn.addEventListener('click', toggleReadText);
+  if (downloadBtn) downloadBtn.addEventListener('click', downloadTxt);
+  if (clearResultBtn) clearResultBtn.addEventListener('click', clearAll);
+
+  if (editImageBtn) editImageBtn.addEventListener('click', function () { openImageEditor('crop'); });
+  if (reselectBtn) reselectBtn.addEventListener('click', function () { openImageEditor('crop'); });
+  if (exportPointsBtn) exportPointsBtn.addEventListener('click', exportBraillePoints);
+  if (saveHistoryBtn) saveHistoryBtn.addEventListener('click', saveHistoryRecord);
+  if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', clearHistory);
+  if (ocrLinesList) {
+    ocrLinesList.addEventListener('click', function (ev) {
+      var focusBtn = ev.target.closest ? ev.target.closest('[data-line-focus]') : null;
+      if (focusBtn) {
+        focusLineInput(Number(focusBtn.getAttribute('data-line-focus')));
+        return;
+      }
+      var row = ev.target.closest ? ev.target.closest('.life-ocr-line') : null;
+      if (row && ev.target.tagName !== 'INPUT') {
+        focusLineInput(Number(row.getAttribute('data-line')));
+      }
+    });
+    ocrLinesList.addEventListener('input', function (ev) {
+      var input = ev.target.closest ? ev.target.closest('[data-line-input]') : null;
+      if (!input) return;
+      var idx = Number(input.getAttribute('data-line-input'));
+      if (!ocrLines[idx]) return;
+      ocrLines[idx].text = input.value;
+      syncingFromLines = true;
+      if (textarea) textarea.value = ocrLines.map(function (l) { return l.text; }).join('\n');
+      handleTextInput();
+      syncingFromLines = false;
+    });
+  }
+  if (historyList) {
+    historyList.addEventListener('click', function (ev) {
+      var loadBtn = ev.target.closest ? ev.target.closest('[data-history-load]') : null;
+      if (loadBtn) { loadHistoryRecord(loadBtn.getAttribute('data-history-load')); return; }
+      var delBtn = ev.target.closest ? ev.target.closest('[data-history-del]') : null;
+      if (delBtn) { deleteHistoryRecord(delBtn.getAttribute('data-history-del')); }
+    });
+  }
+
+  window.addEventListener('beforeunload', function () {
+    if (readingText) stopReading();
+    try {
+      if (window.LifeOcrVendor && typeof window.LifeOcrVendor.cancel === 'function') {
+        window.LifeOcrVendor.cancel();
+      }
+    } catch (e) {}
+    if (imageState && imageState.url) {
+      try { URL.revokeObjectURL(imageState.url); } catch (e) {}
+    }
+  });
+
+  loadHistoryRecords();
+  renderHistory();
+  analyzeText('');
+  applyModeUI();
+  updateActionButtons();
+  updateOcrButtons();
+  renderLineEditor();
+  setResultPlaceholder(modePlaceholder());
+
+})();
+</script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

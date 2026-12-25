@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正误辨析 · 生活中的盲文</title>
+<meta http-equiv="refresh" content="0; url=gallery.html">
+<script>try{window.location.replace('gallery.html');}catch(e){}</script>
+<meta name="description" content="生活中的盲文正误辨析：12 道三选一，即时显示对错与规范解析，支持按分类、场景与错题练习。">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<link rel="stylesheet" href="css/life.css">
+<style>
+  /* 辨析页局部样式 */
+  .life-quiz-tips h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  .life-quiz-tips ul {
+    margin: 0;
+    padding-left: 1.15em;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.85;
+  }
+  .life-quiz-scene {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .life-quiz-scene-media {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--card);
+  }
+  .life-quiz-scene-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .life-quiz-scene-info {
+    min-width: 0;
+  }
+  .life-quiz-scene-meta {
+    margin: 0 0 6px;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .04em;
+  }
+  .life-quiz-scene-info .life-quiz-printed {
+    margin-bottom: 10px;
+  }
+  .life-quiz-scene-label {
+    margin: 8px 0 0;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .life-quiz-scene-cells {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 3px;
+    margin-top: 6px;
+  }
+  .life-quiz-option-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 0;
+  }
+  .life-option-mark {
+    flex: none;
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .life-quiz-option.is-correct .life-option-mark { color: var(--good); }
+  .life-quiz-option.is-wrong .life-option-mark { color: var(--bad); }
+  .life-quiz-option:disabled { opacity: 1; }
+  .life-quiz-feedback .life-feedback-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  .life-quiz-feedback.is-correct .life-feedback-title { color: var(--good); }
+  .life-quiz-feedback.is-wrong .life-feedback-title { color: var(--bad); }
+  .life-feedback-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1;
+  }
+  .life-analysis {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .life-analysis summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .life-analysis-body {
+    margin-top: 4px;
+  }
+  .life-analysis-body p {
+    margin: 0 0 6px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1.85;
+  }
+  .life-analysis-body p:last-child { margin-bottom: 0; }
+  .life-analysis-body b { color: var(--ink); }
+  .life-quiz-next {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .life-quiz-next .btn {
+    min-width: 120px;
+    justify-content: center;
+  }
+  .life-result-wrong {
+    margin-top: 18px;
+    text-align: left;
+  }
+  .life-result-wrong h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+  .life-result-wrong ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .life-result-wrong li {
+    padding: 12px 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  .life-result-wrong .life-wrong-q {
+    margin: 0 0 4px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .life-result-wrong .life-wrong-meta { margin: 0; }
+  .life-result-wrong .life-wrong-meta b { color: var(--ink); }
+  .life-result-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  @media (max-width: 767px) {
+    .life-quiz-scene {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .life-quiz-scene-media {
+      max-width: 220px;
+    }
+  }
+</style>
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<a class="life-skip" href="#main">跳到主内容</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="gallery.html" class="active">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<div class="learn-subnav life-subnav">
+  <div class="wrap">
+    <span class="subnav-label">生活中的盲文</span>
+    <nav class="subnav-links" aria-label="生活板块导航">
+      <a href="community.html" hidden>总览</a>
+      <a href="gallery.html" hidden>实景图鉴</a>
+      <a href="quiz.html" class="on" aria-current="page" hidden>正误辨析</a>
+      <a href="ocr.html">拍照转盲文</a>
+      <a href="knowledge.html" hidden>无障碍常识</a>
+    </nav>
+  </div>
+</div>
+
+<main id="main" class="wrap life-main">
+
+  <!-- ========== 页头 ========== -->
+  <section class="life-block-tight" aria-labelledby="quizTitle">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">QUIZ · 正误辨析</span>
+        <h1 id="quizTitle">辨一辨，盲文用得对不对</h1>
+        <p class="lead">12 道三选一，把编码规则、内容安装与实物制作放回真实场景。点选即锁定并展开解析，不计时、无排行；错题会自动记录，便于单独复盘。</p>
+      </div>
+      <div class="card life-stat" aria-label="题库题量">
+        <b id="quizBankCount">—</b>
+        <span>道三选一</span>
+      </div>
+    </div>
+    <p class="life-note" id="scopeNote" hidden></p>
+  </section>
+
+  <noscript>
+    <p class="life-warning">本页需要启用 JavaScript 才能答题。</p>
+  </noscript>
+
+  <!-- ========== 答题区 ========== -->
+  <div class="life-quiz-layout" id="quizLayout">
+    <section class="card life-quiz-card" id="quizMain" aria-label="答题区">
+      <p class="life-muted">正在加载题目…</p>
+    </section>
+    <aside class="life-quiz-side" aria-label="答题进度与说明">
+      <div class="card life-stat">
+        <b id="sideAnswered">0 / 0</b>
+        <span>已答题数</span>
+      </div>
+      <div class="card life-stat">
+        <b id="sideCorrect">0</b>
+        <span>答对题数</span>
+      </div>
+      <div class="card life-stat">
+        <b id="sideWrong">0</b>
+        <span>答错题数</span>
+      </div>
+      <div class="card life-panel life-quiz-tips">
+        <h2>答题说明</h2>
+        <ul>
+          <li>每题三个选项，点选或按 Enter / Space 即锁定答案。</li>
+          <li>作答后立即显示对错与解析，不会自动跳到下一题。</li>
+          <li>错题保存在当前浏览器，可在结果页选择「只练错题」。</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========== 结果页 ========== -->
+  <section class="card life-quiz-result" id="quizResult" aria-live="polite" hidden></section>
+
+  <!-- ========== 空状态 ========== -->
+  <div class="life-empty" id="quizEmpty" hidden>
+    <p id="quizEmptyText">暂无题目。</p>
+    <p>
+      <a class="btn ghost" href="quiz.html">查看全部题目</a>
+      <a class="btn ghost" href="community.html">返回总览</a>
+    </p>
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>实景图鉴 10 · 辨析 12 题 · 常识 6 误区</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/data/pinyinMap.js"></script>
+<script src="../assets/data/pinyinToChars.js"></script>
+<script src="../assets/js/braille-util.js"></script>
+<script src="js/life-data.js"></script>
+<script src="js/life-common.js"></script>
+<script src="js/life-braille.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var quizLayout = document.getElementById('quizLayout');
+  var quizMain = document.getElementById('quizMain');
+  var quizResult = document.getElementById('quizResult');
+  var quizEmpty = document.getElementById('quizEmpty');
+  var quizEmptyText = document.getElementById('quizEmptyText');
+  var scopeNote = document.getElementById('scopeNote');
+  var quizBankCount = document.getElementById('quizBankCount');
+
+  var rawQuiz = (window.LIFE_DATA && Array.isArray(window.LIFE_DATA.quiz))
+    ? window.LIFE_DATA.quiz : null;
+  var rawScenes = (window.LIFE_DATA && Array.isArray(window.LIFE_DATA.scenes))
+    ? window.LIFE_DATA.scenes : [];
+  var scenesById = {};
+  var allQuestions = [];
+  var session = null;
+
+  function $(sel, root) {
+    return (root || document).querySelector(sel);
+  }
+
+  function $$(sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function readStore(name, fallback) {
+    if (window.LifeCommon && typeof window.LifeCommon.get === 'function') {
+      return window.LifeCommon.get(name, fallback);
+    }
+    try {
+      var raw = window.localStorage.getItem('brailleLife.' + name + '.v1');
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeStore(name, value) {
+    if (window.LifeCommon && typeof window.LifeCommon.set === 'function') {
+      return window.LifeCommon.set(name, value);
+    }
+    try {
+      window.localStorage.setItem('brailleLife.' + name + '.v1', JSON.stringify(value));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------- 错题存储：brailleLife.mistakes.v1 = { id: { count, lastWrongAt } } ---------- */
+
+  function readMistakes() {
+    var raw = readStore('mistakes', {});
+    var out = {};
+    function add(id, value) {
+      if (typeof id !== 'string' || !id) return;
+      var count = 1;
+      var lastWrongAt = 0;
+      if (typeof value === 'number') {
+        count = value > 0 ? value : 1;
+      } else if (value && typeof value === 'object') {
+        count = Number(value.count) > 0 ? Number(value.count) : 1;
+        lastWrongAt = Number(value.lastWrongAt) > 0 ? Number(value.lastWrongAt) : 0;
+      }
+      out[id] = { count: count, lastWrongAt: lastWrongAt };
+    }
+    if (Array.isArray(raw)) {
+      raw.forEach(function (item) {
+        if (typeof item === 'string') add(item, { count: 1, lastWrongAt: 0 });
+        else if (item && typeof item === 'object') add(item.id || item.qid || item.questionId, item);
+      });
+    } else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (id) {
+        if (raw[id]) add(id, raw[id]);
+      });
+    }
+    return out;
+  }
+
+  function recordWrong(id) {
+    var mistakes = readMistakes();
+    var prev = mistakes[id];
+    mistakes[id] = {
+      count: prev && prev.count ? prev.count + 1 : 1,
+      lastWrongAt: Date.now()
+    };
+    writeStore('mistakes', mistakes);
+  }
+
+  function clearMistake(id) {
+    var mistakes = readMistakes();
+    if (Object.prototype.hasOwnProperty.call(mistakes, id)) {
+      delete mistakes[id];
+      writeStore('mistakes', mistakes);
+    }
+  }
+
+  /* ---------- 题库规范化与场景 ---------- */
+
+  function normalizeQuestions(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (item, index) {
+      if (!item || typeof item !== 'object') return;
+      var copy = {};
+      Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
+      if (!copy.id) copy.id = 'quiz-' + index;
+      if (!copy.stem || typeof copy.stem !== 'string') return;
+      var options = Array.isArray(copy.options) ? copy.options.filter(function (opt) {
+        return opt && typeof opt === 'object' && opt.text != null;
+      }) : [];
+      if (options.length < 2) return;
+      copy.options = options;
+      copy.answer = String(copy.answer == null ? '' : copy.answer).trim().toUpperCase();
+      var answerIdx = /^[A-Z]$/.test(copy.answer) ? copy.answer.charCodeAt(0) - 65 : -1;
+      if (answerIdx < 0 || answerIdx >= options.length) {
+        var found = -1;
+        options.forEach(function (opt, i) {
+          if (opt.ok && found === -1) found = i;
+        });
+        if (found === -1) return;
+        copy.answer = String.fromCharCode(65 + found);
+      }
+      out.push(copy);
+    });
+    return out;
+  }
+
+  function buildScenes() {
+    scenesById = {};
+    rawScenes.forEach(function (scene) {
+      if (scene && scene.id) scenesById[scene.id] = scene;
+    });
+  }
+
+  function answerIndex(q) {
+    if (!q || !q.answer) return -1;
+    var idx = String(q.answer).trim().toUpperCase().charCodeAt(0) - 65;
+    if (idx >= 0 && idx < q.options.length) return idx;
+    return -1;
+  }
+
+  function countCorrect() {
+    if (!session) return 0;
+    var n = 0;
+    session.answers.forEach(function (a) {
+      if (a && a.ok) n++;
+    });
+    return n;
+  }
+
+  function updateSide() {
+    if (!session) return;
+    var total = session.questions.length;
+    var answered = 0;
+    var correct = 0;
+    session.answers.forEach(function (a) {
+      if (!a) return;
+      answered++;
+      if (a.ok) correct++;
+    });
+    var answeredEl = document.getElementById('sideAnswered');
+    var correctEl = document.getElementById('sideCorrect');
+    var wrongEl = document.getElementById('sideWrong');
+    var scoreEl = document.getElementById('scoreNow');
+    if (answeredEl) answeredEl.textContent = answered + ' / ' + total;
+    if (correctEl) correctEl.textContent = String(correct);
+    if (wrongEl) wrongEl.textContent = String(answered - correct);
+    if (scoreEl) scoreEl.textContent = String(correct);
+  }
+
+  function setScopeNote(text, showAll) {
+    if (!scopeNote) return;
+    if (!text) {
+      scopeNote.hidden = true;
+      scopeNote.innerHTML = '';
+      return;
+    }
+    scopeNote.hidden = false;
+    scopeNote.innerHTML = esc(text) + (showAll ? ' <a href="quiz.html" hidden>查看全部题目 →</a>' : '');
+  }
+
+  function showEmpty(message) {
+    if (quizLayout) quizLayout.hidden = true;
+    if (quizResult) {
+      quizResult.hidden = true;
+      quizResult.innerHTML = '';
+    }
+    if (quizEmpty) quizEmpty.hidden = false;
+    if (quizEmptyText) quizEmptyText.textContent = message;
+  }
+
+  /* ---------- 盲文点位生成 ---------- */
+
+  function shouldShowSceneBraille(q, scene) {
+    if (!scene || !Array.isArray(scene.words) || !scene.words.length) return false;
+    if (!q || !q.printText) return false;
+    /* Q5 的考点是选项数字写法，题目区不再展示场景 18路 的点位，避免与 100 混淆 */
+    if (q.id === 'q5') return false;
+    var a = String(scene.printText || '').replace(/\s+/g, '');
+    var b = String(q.printText || '').replace(/\s+/g, '');
+    if (!a || !b) return false;
+    return a === b || a.indexOf(b) !== -1;
+  }
+
+  function renderSceneBraille(q, scene) {
+    if (!shouldShowSceneBraille(q, scene)) return { html: '', desc: '' };
+    if (!window.LifeBraille || typeof window.LifeBraille.render !== 'function' ||
+        !window.UI || typeof window.UI.cellsHTML !== 'function') {
+      return {
+        html: '<p class="life-warning">场景点位暂无法生成：LifeBraille 或 UI 未加载。</p>',
+        desc: ''
+      };
+    }
+    try {
+      var result = window.LifeBraille.render(scene.words, {
+        special: scene.special || '',
+        numericNotation: scene.numericNotation
+      });
+      if (!result || !Array.isArray(result.cells) || !result.cells.length) {
+        return {
+          html: '<p class="life-warning">场景点位暂无法生成。</p>',
+          desc: ''
+        };
+      }
+      var cells = window.UI.cellsHTML(result.cells, { gaps: result.gaps, size: 'sm' });
+      var label = '场景盲文参考：' + (scene.printText || '');
+      var desc = label + '，共 ' + result.cells.length + ' 方。';
+      return {
+        html: '<p class="life-quiz-scene-label">' + esc(label) + '</p>' +
+          '<div class="life-quiz-scene-cells" aria-hidden="true">' + cells + '</div>' +
+          '<p class="life-sr-only">' + esc(desc) + '</p>',
+        desc: desc
+      };
+    } catch (e) {
+      return {
+        html: '<p class="life-warning">场景点位渲染失败：' +
+          esc(e && e.message ? e.message : '未知错误') + '</p>',
+        desc: ''
+      };
+    }
+  }
+
+  function renderOptionCells(opt, letter) {
+    if (!opt || opt.raw == null || opt.raw === '') return { html: '', desc: '' };
+    if (!window.LifeBraille || typeof window.LifeBraille.render !== 'function' ||
+        !window.UI || typeof window.UI.cellsHTML !== 'function') {
+      return {
+        html: '<span class="life-warning">点位暂无法生成</span>',
+        desc: '选项 ' + letter + ' 盲文点位暂无法生成。'
+      };
+    }
+    try {
+      var raw = String(opt.raw);
+      var notation = opt.notation || '';
+      var result = window.LifeBraille.render(
+        [{ text: raw, chars: [], raw: raw, notation: notation }],
+        { notation: notation }
+      );
+      if (!result || !Array.isArray(result.cells) || !result.cells.length) {
+        return {
+          html: '<span class="life-warning">点位暂无法生成</span>',
+          desc: '选项 ' + letter + ' 盲文点位暂无法生成。'
+        };
+      }
+      var cells = window.UI.cellsHTML(result.cells, { gaps: result.gaps, size: 'sm' });
+      var detail = '';
+      if (result.groups && result.groups[0] && Array.isArray(result.groups[0].detail) &&
+          result.groups[0].detail.length) {
+        detail = result.groups[0].detail[0];
+      }
+      var desc = '选项 ' + letter + ' 盲文点位：' + (detail || ('共 ' + result.cells.length + ' 方'));
+      return {
+        html: '<span class="life-option-cells" aria-hidden="true">' + cells + '</span>' +
+          '<span class="life-sr-only">' + esc(desc) + '</span>',
+        desc: desc
+      };
+    } catch (e) {
+      return {
+        html: '<span class="life-warning">点位渲染失败：' +
+          esc(e && e.message ? e.message : '未知错误') + '</span>',
+        desc: '选项 ' + letter + ' 盲文点位渲染失败。'
+      };
+    }
+  }
+
+  /* ---------- 题目渲染 ---------- */
+
+  function optionHasBraille(q) {
+    return q && Array.isArray(q.options) && q.options.some(function (opt) {
+      return opt && opt.raw != null && opt.raw !== '';
+    });
+  }
+
+  function buildQuestionHTML(q, scene, total) {
+    var correctIdx = answerIndex(q);
+    var optionsHTML = q.options.map(function (opt, i) {
+      var letter = String.fromCharCode(65 + i);
+      var cells = renderOptionCells(opt, letter);
+      return '<button type="button" class="life-quiz-option" data-index="' + i +
+        '" aria-pressed="false">' +
+        '<span class="life-option-key" aria-hidden="true">' + letter + '</span>' +
+        '<span class="life-quiz-option-text">' +
+          '<span>' + esc(opt.text) + '</span>' +
+          cells.html +
+        '</span>' +
+        '</button>';
+    }).join('');
+
+    var sceneHTML = '';
+    if (scene) {
+      var imgHTML = scene.svg
+        ? '<img src="img/' + esc(scene.svg) + '" alt="' +
+          esc(scene.alt || (scene.title + ' 场景示意')) + '" width="480" height="300">'
+        : '<span class="life-muted">场景插画暂缺</span>';
+      sceneHTML = '<div class="life-quiz-scene">' +
+        '<div class="life-quiz-scene-media" data-scene-media>' + imgHTML + '</div>' +
+        '<div class="life-quiz-scene-info">' +
+          '<p class="life-quiz-scene-meta">' + esc(q.cat || '未分类') + ' · 配图：' +
+            esc(scene.title || q.sceneId) + '</p>' +
+          '<p class="life-quiz-printed">印刷原文：' + esc(q.printText || '—') + '</p>' +
+          renderSceneBraille(q, scene).html +
+        '</div>' +
+      '</div>';
+    } else {
+      sceneHTML = '<div class="life-quiz-scene">' +
+        '<div class="life-quiz-scene-info">' +
+          '<p class="life-quiz-scene-meta">' + esc(q.cat || '未分类') + ' · 场景插画暂缺</p>' +
+          '<p class="life-quiz-printed">印刷原文：' + esc(q.printText || '—') + '</p>' +
+        '</div>' +
+      '</div>';
+    }
+
+    var brailleNote = optionHasBraille(q)
+      ? '<p class="life-note">三个选项下方的点位由适配层按附录 B 实时生成，请比较数字符的数量与位置。</p>'
+      : '';
+
+    return '<div class="life-quiz-top">' +
+        '<span>第 <b id="qIndex">' + (session.index + 1) + '</b> / <b id="qTotal">' + total + '</b> 题</span>' +
+        '<span>当前得分 <b id="scoreNow">' + countCorrect() + '</b></span>' +
+      '</div>' +
+      sceneHTML +
+      '<h2 class="life-quiz-prompt" id="quizPrompt" tabindex="-1">' + esc(q.stem) + '</h2>' +
+      '<div class="life-quiz-options" id="quizOptions" role="group" aria-labelledby="quizPrompt">' +
+        optionsHTML +
+      '</div>' +
+      brailleNote +
+      '<div id="quizFeedbackSlot"></div>';
+  }
+
+  function buildFeedbackHTML(q, selectedIdx, ok) {
+    var correctIdx = answerIndex(q);
+    var selected = q.options[selectedIdx] || {};
+    var correct = q.options[correctIdx] || {};
+    var selectedLetter = String.fromCharCode(65 + selectedIdx);
+    var correctLetter = String.fromCharCode(65 + correctIdx);
+    var nextLabel = (session.index + 1 >= session.questions.length) ? '查看结果' : '下一题';
+    var icon = ok ? '✓' : '✗';
+    var title = ok ? '回答正确' : '回答错误';
+    var wrongTypeHTML = '';
+    if (!ok && selected.wrongType) {
+      wrongTypeHTML = '<p><b>你的选项问题：</b>' + esc(selected.wrongType) + '</p>';
+    }
+    return '<div class="life-quiz-feedback ' + (ok ? 'is-correct' : 'is-wrong') + '" id="quizFeedback" role="status" aria-live="polite" tabindex="-1">' +
+      '<h3 class="life-feedback-title"><span class="life-feedback-icon" aria-hidden="true">' + icon + '</span>' + title + '</h3>' +
+      '<div class="life-fb-answers">' +
+        '<div class="life-fb-answer is-right"><span class="life-fb-tag">正确答案</span><span class="life-fb-text">' +
+          esc(correctLetter) + '. ' + esc(correct.text || '') + '</span></div>' +
+        (ok ? '' : '<div class="life-fb-answer is-wrong"><span class="life-fb-tag">你的选择</span><span class="life-fb-text">' +
+          esc(selectedLetter) + '. ' + esc(selected.text || '') + '</span></div>') +
+      '</div>' +
+      '<details class="life-analysis" open>' +
+        '<summary>解析</summary>' +
+        '<div class="life-analysis-body">' +
+          '<p><b>规则说明：</b>' + esc(q.explain || '暂无规则说明。') + '</p>' +
+          '<p><b>规范 / PDF 条款出处：</b><span class="life-mono">' + esc(q.source || '暂无出处记录。') + '</span></p>' +
+          '<p><b>易错点：</b>' + esc(q.pitfall || '暂无易错点记录。') + '</p>' +
+          wrongTypeHTML +
+        '</div>' +
+      '</details>' +
+      '<div class="life-quiz-next"><button type="button" class="btn" id="nextBtn">' + nextLabel + '</button></div>' +
+    '</div>';
+  }
+
+  function bindQuestionEvents() {
+    $$('.life-quiz-option', quizMain).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        answerQuestion(btn);
+      });
+    });
+    var img = $('.life-quiz-scene-media img', quizMain);
+    if (img) {
+      img.addEventListener('error', function () {
+        var media = img.parentNode;
+        if (media) media.innerHTML = '<span class="life-muted">场景插画暂缺</span>';
+      });
+    }
+  }
+
+  function renderQuestion() {
+    if (!session) return;
+    var q = session.questions[session.index];
+    if (!q) return;
+    var scene = scenesById[q.sceneId] || null;
+    var total = session.questions.length;
+    try {
+      quizMain.innerHTML = buildQuestionHTML(q, scene, total);
+    } catch (e) {
+      quizMain.innerHTML = '<p class="life-error">题目渲染失败：' +
+        esc(e && e.message ? e.message : '未知错误') + '</p>';
+      return;
+    }
+    bindQuestionEvents();
+    updateSide();
+  }
+
+  function answerQuestion(btn) {
+    if (!session || !btn || btn.disabled) return;
+    if (session.answers[session.index]) return;
+    var q = session.questions[session.index];
+    if (!q) return;
+    var idx = Number(btn.getAttribute('data-index'));
+    if (!isFinite(idx) || idx < 0 || idx >= q.options.length) return;
+    var correctIdx = answerIndex(q);
+    if (correctIdx < 0) return;
+    var selected = q.options[idx];
+    var ok = idx === correctIdx;
+    var selectedLetter = String.fromCharCode(65 + idx);
+    var correctLetter = String.fromCharCode(65 + correctIdx);
+
+    session.answers[session.index] = {
+      id: q.id,
+      selectedIndex: idx,
+      selected: selectedLetter,
+      answer: correctLetter,
+      ok: ok,
+      at: Date.now()
+    };
+
+    if (ok) clearMistake(q.id);
+    else recordWrong(q.id);
+
+    $$('.life-quiz-option', quizMain).forEach(function (optionBtn, i) {
+      optionBtn.disabled = true;
+      optionBtn.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+      if (i === idx) optionBtn.classList.add(ok ? 'is-correct' : 'is-wrong');
+      else if (!ok && i === correctIdx) optionBtn.classList.add('is-correct');
+
+      var markText = '';
+      var markClass = 'life-option-mark';
+      if (i === idx) {
+        markText = '<b aria-hidden="true">' + (ok ? '✓' : '✕') + '</b>' + (ok ? '你选对了' : '你的选择');
+        if (!ok) markClass += ' is-bad';
+      } else if (!ok && i === correctIdx) {
+        markText = '<b aria-hidden="true">✓</b>正确答案';
+      }
+      if (markText) {
+        var mark = document.createElement('span');
+        mark.className = markClass;
+        mark.setAttribute('aria-hidden', 'true');
+        mark.innerHTML = markText;
+        optionBtn.appendChild(mark);
+      }
+    });
+
+    var slot = document.getElementById('quizFeedbackSlot');
+    if (slot) slot.innerHTML = buildFeedbackHTML(q, idx, ok);
+    var nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', handleNext);
+    updateSide();
+
+    var feedback = document.getElementById('quizFeedback');
+    if (feedback && typeof feedback.focus === 'function') {
+      try { feedback.focus({ preventScroll: true }); } catch (e) { feedback.focus(); }
+    }
+  }
+
+  function focusQuestionPrompt() {
+    var prompt = document.getElementById('quizPrompt');
+    if (prompt && typeof prompt.focus === 'function') {
+      try { prompt.focus({ preventScroll: true }); } catch (e) { prompt.focus(); }
+    }
+  }
+
+  function handleNext() {
+    if (!session) return;
+    if (session.index + 1 < session.questions.length) {
+      session.index += 1;
+      renderQuestion();
+      focusQuestionPrompt();
+    } else {
+      renderResult();
+    }
+  }
+
+  /* ---------- 结果页 ---------- */
+
+  function buildAnswersMap() {
+    var map = {};
+    if (!session) return map;
+    session.questions.forEach(function (q, i) {
+      var a = session.answers[i];
+      if (a) {
+        map[q.id] = { selected: a.selected, answer: a.answer, ok: a.ok };
+      }
+    });
+    return map;
+  }
+
+  function renderResult() {
+    if (!session) return;
+    var total = session.questions.length;
+    var correct = 0;
+    var wrongItems = [];
+    session.questions.forEach(function (q, i) {
+      var a = session.answers[i] || null;
+      if (a && a.ok) correct++;
+      else wrongItems.push({ q: q, a: a, index: i });
+    });
+    var accuracy = total ? Math.round(correct / total * 100) : 0;
+
+    writeStore('quiz', {
+      answers: buildAnswersMap(),
+      correct: correct,
+      total: total,
+      lastAt: Date.now()
+    });
+
+    var wrongHTML = '';
+    if (!wrongItems.length) {
+      wrongHTML = '<div class="life-result-wrong">' +
+        '<h3>错题清单（0 题）</h3>' +
+        '<p class="life-note">本次没有错题，全部答对。</p>' +
+      '</div>';
+    } else {
+      var itemsHTML = wrongItems.map(function (item) {
+        var q = item.q;
+        var a = item.a;
+        var selectedLetter = a ? a.selected : '—';
+        var selectedOpt = a && q.options[a.selectedIndex] ? q.options[a.selectedIndex] : null;
+        var correctIdx = answerIndex(q);
+        var correctLetter = correctIdx >= 0 ? String.fromCharCode(65 + correctIdx) : '—';
+        var correctOpt = correctIdx >= 0 ? q.options[correctIdx] : null;
+        return '<li>' +
+          '<p class="life-wrong-q"><span class="life-result-tag">' + esc(q.cat || '未分类') +
+            '</span>第 ' + (item.index + 1) + ' 题：' + esc(q.stem) + '</p>' +
+          '<p class="life-wrong-meta">印刷原文：<b>' + esc(q.printText || '—') + '</b></p>' +
+          '<p class="life-wrong-meta">你的答案：<b>' + esc(selectedLetter + (selectedOpt ? '. ' + selectedOpt.text : '')) + '</b></p>' +
+          '<p class="life-wrong-meta">正确答案：<b>' + esc(correctLetter + (correctOpt ? '. ' + correctOpt.text : '')) + '</b></p>' +
+          '<p class="life-wrong-meta">易错点：' + esc(q.pitfall || '—') + '</p>' +
+        '</li>';
+      }).join('');
+      wrongHTML = '<div class="life-result-wrong">' +
+        '<h3>错题清单（' + wrongItems.length + ' 题）</h3>' +
+        '<ul>' + itemsHTML + '</ul>' +
+      '</div>';
+    }
+
+    var html = '<h2 id="resultTitle" tabindex="-1">练习结果</h2>' +
+      '<p class="life-result-label">本次范围：' + esc(session.title) + ' · 共 ' + total + ' 题</p>' +
+      '<span class="life-result-score">' + correct + ' / ' + total + '</span>' +
+      '<p class="life-result-label">得分（每题 1 分） · 正确率 ' + accuracy + '%</p>' +
+      wrongHTML +
+      '<div class="life-result-actions">' +
+        '<button type="button" class="btn" id="restartBtn">重新开始</button>' +
+        '<button type="button" class="btn ghost" id="retryWrongBtn"' +
+          (wrongItems.length ? '' : ' disabled') + '>只练错题</button>' +
+        '<a class="btn ghost" href="quiz.html">返回全部题目</a>' +
+      '</div>';
+
+    if (quizLayout) quizLayout.hidden = true;
+    if (quizEmpty) quizEmpty.hidden = true;
+    if (quizResult) {
+      quizResult.hidden = false;
+      quizResult.innerHTML = html;
+    }
+
+    var restartBtn = document.getElementById('restartBtn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', function () {
+        if (!session) return;
+        startSession(session.initialQuestions, session.mode, session.title);
+        focusQuestionPrompt();
+      });
+    }
+
+    var retryBtn = document.getElementById('retryWrongBtn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function () {
+        if (!session) return;
+        var wrongQuestions = session.questions.filter(function (q, i) {
+          var a = session.answers[i];
+          return !a || !a.ok;
+        });
+        if (!wrongQuestions.length) return;
+        setScopeNote('当前范围：只练错题（' + wrongQuestions.length + ' 题）', true);
+        startSession(wrongQuestions, 'mistakes', '只练错题');
+        focusQuestionPrompt();
+      });
+    }
+
+    var titleEl = document.getElementById('resultTitle');
+    if (titleEl && typeof titleEl.focus === 'function') {
+      try { titleEl.focus({ preventScroll: true }); } catch (e) { titleEl.focus(); }
+    }
+  }
+
+  /* ---------- 会话启动 ---------- */
+
+  function startSession(questions, mode, title) {
+    session = {
+      questions: questions.slice(),
+      initialQuestions: questions.slice(),
+      mode: mode || 'all',
+      title: title || '全部题目',
+      index: 0,
+      answers: []
+    };
+    if (quizResult) {
+      quizResult.hidden = true;
+      quizResult.innerHTML = '';
+    }
+    if (quizEmpty) quizEmpty.hidden = true;
+    if (quizLayout) quizLayout.hidden = false;
+    updateSide();
+    renderQuestion();
+  }
+
+  function getMistakeQuestions() {
+    var mistakes = readMistakes();
+    return allQuestions.filter(function (q) {
+      return Object.prototype.hasOwnProperty.call(mistakes, q.id);
+    });
+  }
+
+  function initQuiz() {
+    buildScenes();
+    if (!rawQuiz || !rawQuiz.length) {
+      showEmpty('题库数据未加载，请检查 life-data.js 是否已正确引入。');
+      return;
+    }
+    allQuestions = normalizeQuestions(rawQuiz);
+    if (!allQuestions.length) {
+      showEmpty('题库暂无可用的题目，请稍后再试。');
+      return;
+    }
+    if (quizBankCount) quizBankCount.textContent = String(allQuestions.length);
+
+    var params = null;
+    try { params = new URLSearchParams(window.location.search || ''); } catch (e) { params = null; }
+    var cat = params ? params.get('cat') : '';
+    var sceneId = params ? params.get('scene') : '';
+    var hash = window.location.hash || '';
+
+    var list = allQuestions.slice();
+    var titles = [];
+    var mode = 'all';
+
+    if (hash === '#mistakes') {
+      list = getMistakeQuestions();
+      mode = 'mistakes';
+      titles.push('错题复盘');
+    } else {
+      if (cat) {
+        list = list.filter(function (q) { return q.cat === cat; });
+        titles.push('分类：' + cat);
+        mode = 'cat';
+      }
+      if (sceneId) {
+        var scene = scenesById[sceneId];
+        list = list.filter(function (q) { return q.sceneId === sceneId; });
+        titles.push('场景：' + (scene ? (scene.title || sceneId) : sceneId));
+        mode = 'scene';
+      }
+    }
+
+    if (!list.length) {
+      if (mode === 'mistakes') {
+        showEmpty('还没有错题记录，先完成一组辨析题吧。');
+      } else {
+        showEmpty('没有找到符合条件的题目' +
+          (titles.length ? '（' + titles.join('，') + '）' : '') + '。');
+      }
+      return;
+    }
+
+    var title = titles.length ? titles.join(' · ') : '全部题目';
+    if (mode === 'all') {
+      setScopeNote('', false);
+    } else {
+      setScopeNote('当前范围：' + title + '（' + list.length + ' 题）', true);
+    }
+    startSession(list, mode, title);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initQuiz);
+  } else {
+    initQuiz();
+  }
+
+})();
+</script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>
