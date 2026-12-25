@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闯关练习 · 国家通用盲文</title>
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body data-practice-page="mistakes">
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="learn.html">学习盲文</a>
+      <a href="practice.html" class="active">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="../life/gallery.html">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap practice-hub">
+
+  <section class="practice-hub-head">
+    <div>
+      <span class="eyebrow">PRACTICE · 闯关练习</span>
+      <h1>闯关练习，<br><em>逐关</em>闯到底。</h1>
+      <p class="lead">
+        看汉字写盲文与看盲文写汉字两个方向共用闯关题库；
+        点选关卡直接开始，写错、跳过或漏写声调的内容会自动收进错题集。
+      </p>
+    </div>
+    <div class="practice-hub-stats" aria-label="闯关概况">
+      <div class="ph-stat">
+        <span>已获星星</span>
+        <b id="hubStarsTop">0 / 30</b>
+      </div>
+      <div class="ph-stat">
+        <span>待订正错题</span>
+        <b id="hubMistakesTop">0 题</b>
+      </div>
+      <a class="ph-mistakes-link" href="#mistakes">
+        <span>去错题集逐条订正</span>
+        <span>进入 ↓</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="hub-board" id="hubMap" aria-label="关卡地图">
+    <div class="hub-board-head">
+      <div class="mode-tabs" role="tablist" aria-label="闯关方向">
+        <a href="#han2br" class="on" data-hub-mode="han2br" role="tab" aria-selected="true">看汉字写盲文</a>
+        <a href="#br2han" data-hub-mode="br2han" role="tab" aria-selected="false">看盲文写汉字</a>
+      </div>
+      <span class="hub-board-meta" id="hubStars">已获 0 / 15 星</span>
+    </div>
+
+    <div class="map-bar">
+      <div class="map-meta">
+        <b id="hubModeName">看汉字写盲文</b>
+        <span id="hubTip">各关可自由挑战：逐方点选点位，整题全对才算答对</span>
+      </div>
+      <a class="btn ghost small" href="#mistakes">错题集 · <b id="hubMistakes">0</b> 题</a>
+    </div>
+
+    <div class="level-map" id="hubLevelMap"></div>
+  </section>
+
+  <!-- ========== 错题集 ========== -->
+  <section class="mistakes-embed" id="mistakes" aria-labelledby="mistakesTitle">
+    <div class="sec-head">
+      <div>
+        <span class="no">02 / 错题集</span>
+        <h2 id="mistakesTitle">写错的内容，逐条分析</h2>
+        <p class="mistakes-lead">两个方向的闯关中写错、跳过或漏写声调的内容都会收进这里，并标出是声母、韵母、声调还是标点出了问题；可以单题重练，也可以整集做专项练习。</p>
+      </div>
+      <div class="mistake-actions">
+        <button class="btn small" id="btnDrill" type="button">错题专项练习</button>
+        <button class="btn ghost small" id="btnClearMistakes" type="button">清空错题</button>
+      </div>
+    </div>
+
+    <section id="viewMistakes">
+      <div class="map-bar">
+        <div class="map-meta">
+          <b>错题记录</b>
+          <span>共 <b id="mistakeCount">0</b> 题待订正</span>
+          <span id="mapTip">答对的错题会标记为“已订正”</span>
+        </div>
+        <a class="btn ghost small" href="#hubMap">继续闯关 ↑</a>
+      </div>
+      <div class="mistake-list" id="mistakeList"></div>
+    </section>
+  </section>
+
+  <!-- ========== 错题重练 ========== -->
+  <section id="viewQuiz" class="practice-layout" hidden>
+    <div class="card stage" id="stageHost"></div>
+
+    <aside class="side-panel">
+      <div class="card stat-card">
+        <h4>本次成绩</h4>
+        <div class="stat-row"><span>已完成</span><b id="stDone">0</b></div>
+        <div class="stat-row"><span>答对</span><b id="stRight">0</b></div>
+        <div class="stat-row"><span>正确率</span><b id="stAcc">—</b></div>
+        <div class="stat-row"><span>连对</span><b id="stStreak">0</b></div>
+        <div class="stat-row"><span>用时</span><b id="stTime">00:00</b></div>
+      </div>
+      <div class="card stat-card">
+        <h4>关卡目标</h4>
+        <div class="stat-row"><span>关卡</span><b id="goalLevel">—</b></div>
+        <div class="stat-row"><span>题量</span><b id="goalTotal">—</b></div>
+        <div class="stat-row"><span>通关线</span><b id="goalPass">—</b></div>
+        <div class="legend" style="margin-top:8px" id="goalHint">答对的错题会标记为“已订正”，不再出现在新一轮专项练习中。</div>
+      </div>
+      <div class="card stat-card">
+        <h4>判定说明</h4>
+        <div class="legend">
+          <span class="k ok"></span>绿点：该方与方案一致<br>
+          <span class="k bad"></span>红点：该方与方案不一致<br>
+          专项练习按错题原方向出题，写盲文与写汉字会分别判定。
+        </div>
+      </div>
+    </aside>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>声母 18 · 韵母 34 · 声调 4 · 标点 24</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/js/words.js"></script>
+<script src="js/practice.js?v=20261224n"></script>
+<script src="js/practice-hub.js"></script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

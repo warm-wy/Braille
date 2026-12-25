@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看盲文写汉字 · 闯关练习 · 国家通用盲文</title>
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body class="practice" data-mode="br2han" data-practice-page="levels">
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="learn.html">学习盲文</a>
+      <a href="practice.html" class="active">闯关练习</a>
+      <a href="../demo/resources.html">盲文 3D 演示</a>
+      <a href="../life/gallery.html">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:36px">
+  <div class="practice-head">
+    <div>
+      <span class="eyebrow">闯关练习 · 看盲文写汉字</span>
+      <h1 style="font-size:clamp(26px,3.6vw,38px);margin:12px 0 8px">看盲文写汉字</h1>
+      <p class="lead" style="font-size:15.5px;margin:0">只给凸点，不给读音：按原文输入汉字，标点可以省略。单字 → 词语 → 成语 → 一句话 → 短文，各关可自由挑战；卡住时可以看提示或跳过，错题自动进入错题集。</p>
+    </div>
+  </div>
+
+
+  <!-- ========== 答题 ========== -->
+  <section id="viewQuiz" class="practice-layout" hidden>
+    <div class="card stage" id="stageHost"></div>
+
+    <aside class="side-panel">
+      <div class="card stat-card">
+        <h4>本次成绩</h4>
+        <div class="stat-row"><span>已完成</span><b id="stDone">0</b></div>
+        <div class="stat-row"><span>答对</span><b id="stRight">0</b></div>
+        <div class="stat-row"><span>正确率</span><b id="stAcc">—</b></div>
+        <div class="stat-row"><span>连对</span><b id="stStreak">0</b></div>
+        <div class="stat-row"><span>用时</span><b id="stTime">00:00</b></div>
+      </div>
+      <div class="card stat-card">
+        <h4>关卡目标</h4>
+        <div class="stat-row"><span>关卡</span><b id="goalLevel">—</b></div>
+        <div class="stat-row"><span>题量</span><b id="goalTotal">—</b></div>
+        <div class="stat-row"><span>通关线</span><b id="goalPass">—</b></div>
+        <div class="legend" style="margin-top:8px" id="goalHint">各关可自由挑战，不受顺序限制；通关后获得星星。</div>
+      </div>
+      <div class="card stat-card">
+        <h4>判定说明</h4>
+        <div class="legend">
+          <span class="k ok"></span>绿点：该方与方案一致<br>
+          <span class="k bad"></span>红点：该方与方案不一致<br>
+          盲文按整词核对，声调省写、“他 / 它”特殊拼写均已按方案内置。
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>声母 18 · 韵母 34 · 声调 4 · 标点 24</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/js/words.js"></script>
+<script src="js/practice.js?v=20261224n"></script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>

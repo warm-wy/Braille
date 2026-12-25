@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盲文 3D 交互演示 · 国家通用盲文</title>
+<meta name="description" content="依据《国家通用盲文方案》（GF 0019—2018），输入汉字、数字、英文字母或拼音后点击确定生成盲文点位，在 3D 摊开书本上对比阅读视角与书写视角的反写正读关系。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261224n">
+<style>
+  /* 书写演示流程中锁定阅读视角：按钮置灰禁用 */
+  .br3d-seg button:disabled,
+  .br3d-seg button[aria-disabled="true"] {
+    opacity: .4;
+    cursor: not-allowed;
+    filter: grayscale(.45);
+    background: var(--line-soft);
+    color: var(--muted);
+    border-color: transparent;
+  }
+  .br3d-seg button.on:disabled,
+  .br3d-seg button.on[aria-disabled="true"] {
+    opacity: .55;
+    background: var(--line-soft);
+    color: var(--muted);
+    border-color: transparent;
+  }
+  .br3d-seg button:disabled:hover,
+  .br3d-seg button[aria-disabled="true"]:hover { color: var(--muted); }
+  /* 输入区主操作按钮：与全局 .btn 主按钮样式一致 */
+  .br3d-confirm.btn { width: 100%; margin-top: 10px; min-height: 42px; font-size: 14.5px; }
+  /* 画布顶部视角模式切换：旋转视角 / 平移书本 */
+  .br3d-stage .br3d-modes {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    z-index: 4;
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    gap: 4px;
+    padding: 4px;
+    transform: translateX(-50%);
+    background: rgba(251, 250, 246, .9);
+    border: 1px solid rgba(220, 217, 206, .95);
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(20, 18, 12, .08);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .br3d-stage .br3d-modes button {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .br3d-stage .br3d-modes button.on {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .br3d-stage .br3d-modes button:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+  .br3d-stage .br3d-badge-tip { top: 54px; }
+  .br3d-stage.mode-pan { cursor: move; }
+  .br3d-stage.mode-pan.dragging { cursor: grabbing; }
+  .br3d-stage.is-fallback .br3d-modes { display: none; }
+  @media (max-width: 900px) { .br3d-modes { display: none !important; } }
+</style>
+<script src="../assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/css/theme.css?v=20261224n">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-text"><b>国家通用盲文</b><small>GF 0019—2018</small></span>
+    </a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../learn/learn.html">学习盲文</a>
+      <a href="../learn/practice.html">闯关练习</a>
+      <a href="resources.html" class="active">盲文 3D 演示</a>
+      <a href="../life/gallery.html">生活中的盲文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap br3d-main">
+  <section class="br3d-head">
+    <div class="br3d-head-main">
+      
+      <h1>摊开一页盲文，<br>看懂正面与背面。</h1>
+      <p class="lead">输入汉字、数字、英文字母或拼音，在 3D 书本上查看盲文点位与书写过程，切换阅读视角和书写视角，直观看清反写正读的关系。</p>
+    </div>
+    <dl class="br3d-facts" aria-label="几何参数（1 单位 = 1 毫米）">
+      <div><dt>单页</dt><dd>120 × 180<small>mm</small></dd></div>
+      <div><dt>点距</dt><dd>2.5<small>mm</small></dd></div>
+      <div><dt>方中心距</dt><dd>6.5<small>mm</small></dd></div>
+      <div><dt>行中心距</dt><dd>10.5<small>mm</small></dd></div>
+      <div><dt>凸点</dt><dd>Ø1.6 × 0.6<small>mm</small></dd></div>
+    </dl>
+  </section>
+
+  <section class="br3d-layout" aria-label="盲文 3D 演示工作区">
+    <aside class="br3d-panel" aria-label="功能控制面板">
+
+      <section class="br3d-card">
+        <div class="br3d-card-head">
+          <span class="br3d-kicker">01 · 文字输入</span>
+          <span class="br3d-count" id="br3dInputCount">0 / 120 字</span>
+        </div>
+        <label class="br3d-label" for="br3dInput">支持输入汉字、数字、英文字母</label>
+        <input class="br3d-input" id="br3dInput" type="text" maxlength="120" placeholder="例如：北京1号 · 123 · abc · 拼音 mang2 / mang" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <button class="btn br3d-confirm" id="br3dConfirm" type="button">确定生成</button>
+        <div class="br3d-chips" id="br3dChips" aria-label="示例快捷词">
+          <button type="button" data-word="盲文">盲文</button>
+          <button type="button" data-word="北京1号">北京1号</button>
+          <button type="button" data-word="123">123</button>
+          <button type="button" data-word="abc">abc</button>
+          <button type="button" data-word="mang">mang</button>
+          <button type="button" data-word="中国">中国</button>
+          <button type="button" data-word="春天">春天</button>
+          <button type="button" data-word="读书">读书</button>
+          <button type="button" data-word="北京">北京</button>
+          <button type="button" data-word="我爱盲文。">我爱盲文。</button>
+        </div>
+        <div class="br3d-scenes-wrap">
+          <span class="br3d-scenes-label">常用场景</span>
+          <div class="br3d-scenes" id="br3dScenes" aria-label="常用场景快捷按钮">
+            <button type="button" data-word="你好"><span>问候</span>你好</button>
+            <button type="button" data-word="我爱学习"><span>学习</span>我爱学习</button>
+            <button type="button" data-word="平安"><span>祝福</span>平安</button>
+          </div>
+        </div>
+        <div class="br3d-homophones" id="br3dHomophones" hidden aria-label="同音字选择"></div>
+        <p class="br3d-msg" id="br3dMsg" role="status" aria-live="polite">输入汉字、数字、英文字母或拼音，点击「确定生成」查看点位与书写演示。</p>
+        <div class="br3d-readout" id="br3dReadout" hidden aria-label="当前文本点位对照"></div>
+      </section>
+
+      <section class="br3d-card">
+        <div class="br3d-card-head">
+          <span class="br3d-kicker">02 · 正反视角</span>
+          <span class="br3d-count" id="br3dViewLabel">阅读视角</span>
+        </div>
+        <div class="br3d-seg" id="br3dViewSeg" role="group" aria-label="阅读视角与书写视角切换">
+          <button type="button" data-view="reading" class="on" aria-pressed="true">阅读视角</button>
+          <button type="button" data-view="writing" aria-pressed="false">书写视角</button>
+        </div>
+        <p class="br3d-view-note">盲文为<strong>反写正读</strong>：书写视角从背面扎点，翻到阅读视角后点位左右镜像、从左往右认读。点击「确定生成」会自动播放完整书写流程。</p>
+      </section>
+
+      <section class="br3d-card br3d-help">
+        <div class="br3d-card-head">
+          <span class="br3d-kicker">03 · 功能说明</span>
+        </div>
+        <ul class="br3d-list">
+          <li>输入汉字、数字、英文字母或拼音，点击「确定生成」；快捷词可一键填入。</li>
+          <li>拖动画面旋转视角，滚轮缩放，双击复位；底栏支持播放、暂停、重播与倍速。</li>
+          <li>阅读视角查看凸点，书写视角查看凹点与逐点扎写过程。</li>
+        </ul>
+      </section>
+
+    </aside>
+
+    <div class="br3d-stage-wrap">
+      <div class="br3d-stage" id="br3dStage" tabindex="0" aria-label="盲文 3D 演示画布：左键拖拽旋转或平移、滚轮缩放、双击复位视角">
+        <canvas id="br3dCanvas" aria-label="摊开的盲文书本与凸点"></canvas>
+
+        <div class="br3d-seg br3d-modes" id="br3dModeSeg" role="group" aria-label="鼠标左键拖拽模式">
+          <button type="button" data-mode="rotate" class="on" aria-pressed="true">旋转视角</button>
+          <button type="button" data-mode="pan" aria-pressed="false">平移书本</button>
+        </div>
+
+        <div class="br3d-hud br3d-badge-view" aria-hidden="true">
+          <b id="br3dHudView">阅读视角 · 正面</b>
+          <span id="br3dHudViewSub">书页正面朝上 · 从左往右</span>
+        </div>
+        <div class="br3d-hud br3d-badge-tip" id="br3dModeTip" aria-hidden="true">左键拖拽旋转视角 · 滚轮缩放 · 双击复位</div>
+
+        <div class="br3d-anim" id="br3dAnim" role="group" aria-label="完整书写演示控制">
+          <button type="button" class="br3d-anim-btn primary" id="br3dPlay" disabled>播放</button>
+          <button type="button" class="br3d-anim-btn" id="br3dReplay" disabled>重播</button>
+          <span class="br3d-anim-sep" aria-hidden="true"></span>
+          <div class="br3d-speed" id="br3dSpeed" role="group" aria-label="播放倍速">
+            <button type="button" data-speed="0.5" aria-pressed="false">0.5x</button>
+            <button type="button" data-speed="1" class="on" aria-pressed="true">1x</button>
+            <button type="button" data-speed="2" aria-pressed="false">2x</button>
+          </div>
+        </div>
+
+        <div class="br3d-fallback" id="br3dFallback" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>国家通用盲文 · 学习与闯关练习平台<br>内容依据《语言文字规范 国家通用盲文方案》（GF 0019—2018）整理。</div>
+    <div>盲文 3D 演示</div>
+  </div>
+</footer>
+
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/scheme.js"></script>
+<script src="../assets/js/words.js"></script>
+<script src="../assets/data/pinyinMap.js"></script>
+<script src="../assets/data/pinyinToChars.js"></script>
+<script src="../assets/js/braille-util.js"></script>
+<script src="../assets/js/vendor/three.min.js"></script>
+<script src="js/resources.js?v=20261224i"></script>
+<script src="../assets/js/ux.js?v=20261224c"></script>
+</body>
+</html>
