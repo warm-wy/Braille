@@ -1,0 +1,140 @@
+/* 闯关题库：汉字 + 带调拼音（数字声调，5 表示轻声）
+ * lv：char 单字 / word 词语 / idiom 成语 / sentence 一句话 / passage 短文
+ * p 中用空格分词，标点紧贴前一个词，如 "le5，hua1"；程序按 。！？ 自动分句
+ */
+(function (global) {
+  'use strict';
+
+  var LEVELS = [
+    { id: 'char', no: '01', name: '单字', desc: '一个汉字一到三方：声母、韵母、声调依次成方。', round: 8, pass: 0.8 },
+    { id: 'word', no: '02', name: '词语', desc: '双字、三字词，按词连写，注意声调省写。', round: 8, pass: 0.8 },
+    { id: 'idiom', no: '03', name: '成语', desc: '四字成语整词连写，词内不留空隙。', round: 6, pass: 0.8 },
+    { id: 'sentence', no: '04', name: '一句话', desc: '加入标点与分词连写，一句一答。', round: 6, pass: 0.8 },
+    { id: 'passage', no: '05', name: '短文', desc: '整段一次写完，按方判定，标点、连写齐上阵。', round: 4, pass: 0.67 }
+  ];
+
+  var ITEMS = [
+    /* ---- 单字 ---- */
+    { w: '爸', p: 'ba4', lv: 'char' },
+    { w: '妈', p: 'ma1', lv: 'char' },
+    { w: '米', p: 'mi3', lv: 'char' },
+    { w: '风', p: 'feng1', lv: 'char' },
+    { w: '灯', p: 'deng1', lv: 'char' },
+    { w: '天', p: 'tian1', lv: 'char' },
+    { w: '你', p: 'ni3', lv: 'char' },
+    { w: '路', p: 'lu4', lv: 'char' },
+    { w: '国', p: 'guo2', lv: 'char' },
+    { w: '开', p: 'kai1', lv: 'char' },
+    { w: '好', p: 'hao3', lv: 'char' },
+    { w: '家', p: 'jia1', lv: 'char' },
+    { w: '去', p: 'qu4', lv: 'char' },
+    { w: '学', p: 'xue2', lv: 'char' },
+    { w: '中', p: 'zhong1', lv: 'char' },
+    { w: '吃', p: 'chi1', lv: 'char' },
+    { w: '书', p: 'shu1', lv: 'char' },
+    { w: '日', p: 'ri4', lv: 'char' },
+    { w: '人', p: 'ren2', lv: 'char' },
+    { w: '字', p: 'zi4', lv: 'char' },
+    { w: '草', p: 'cao3', lv: 'char' },
+    { w: '四', p: 'si4', lv: 'char' },
+    { w: '雨', p: 'yu3', lv: 'char' },
+    { w: '我', p: 'wo3', lv: 'char' },
+    { w: '爱', p: 'ai4', lv: 'char' },
+    { w: '耳', p: 'er3', lv: 'char' },
+    { w: '鹅', p: 'e2', lv: 'char' },
+    { w: '他', p: 'ta1', lv: 'char' },
+    { w: '它', p: 'ta1', lv: 'char' },
+    { w: '她', p: 'ta1', lv: 'char' },
+
+    /* ---- 词语 ---- */
+    { w: '中国', p: 'zhong1 guo2', lv: 'word' },
+    { w: '盲文', p: 'mang2 wen2', lv: 'word' },
+    { w: '和平', p: 'he2 ping2', lv: 'word' },
+    { w: '人民', p: 'ren2 min2', lv: 'word' },
+    { w: '快乐', p: 'kuai4 le4', lv: 'word' },
+    { w: '努力', p: 'nu3 li4', lv: 'word' },
+    { w: '学校', p: 'xue2 xiao4', lv: 'word' },
+    { w: '老师', p: 'lao3 shi1', lv: 'word' },
+    { w: '学生', p: 'xue2 sheng1', lv: 'word' },
+    { w: '朋友', p: 'peng2 you5', lv: 'word' },
+    { w: '汉字', p: 'han4 zi4', lv: 'word' },
+    { w: '拼音', p: 'pin1 yin1', lv: 'word' },
+    { w: '北京', p: 'bei3 jing1', lv: 'word' },
+    { w: '上海', p: 'shang4 hai3', lv: 'word' },
+    { w: '光明', p: 'guang1 ming2', lv: 'word' },
+    { w: '读书', p: 'du2 shu1', lv: 'word' },
+    { w: '春天', p: 'chun1 tian1', lv: 'word' },
+    { w: '秋天', p: 'qiu1 tian1', lv: 'word' },
+    { w: '红旗', p: 'hong2 qi2', lv: 'word' },
+    { w: '奋斗', p: 'fen4 dou4', lv: 'word' },
+    { w: '科学', p: 'ke1 xue2', lv: 'word' },
+    { w: '文化', p: 'wen2 hua4', lv: 'word' },
+    { w: '音乐', p: 'yin1 yue4', lv: 'word' },
+    { w: '电话', p: 'dian4 hua4', lv: 'word' },
+    { w: '世界', p: 'shi4 jie4', lv: 'word' },
+    { w: '梦想', p: 'meng4 xiang3', lv: 'word' },
+    { w: '温暖', p: 'wen1 nuan3', lv: 'word' },
+    { w: '爱心', p: 'ai4 xin1', lv: 'word' },
+    { w: '志愿', p: 'zhi4 yuan4', lv: 'word' },
+    { w: '书香', p: 'shu1 xiang1', lv: 'word' },
+    { w: '图书馆', p: 'tu2 shu1 guan3', lv: 'word' },
+    { w: '天安门', p: 'tian1 an1 men2', lv: 'word' },
+    { w: '博物馆', p: 'bo2 wu4 guan3', lv: 'word' },
+    { w: '眼睛', p: 'yan3 jing5', lv: 'word' },
+    { w: '成长', p: 'cheng2 zhang3', lv: 'word' },
+
+    /* ---- 成语 ---- */
+    { w: '天天向上', p: 'tian1 tian1 xiang4 shang4', lv: 'idiom' },
+    { w: '自强不息', p: 'zi4 qiang2 bu4 xi1', lv: 'idiom' },
+    { w: '光明之路', p: 'guang1 ming2 zhi1 lu4', lv: 'idiom' },
+    { w: '一心一意', p: 'yi1 xin1 yi1 yi4', lv: 'idiom' },
+    { w: '马到成功', p: 'ma3 dao4 cheng2 gong1', lv: 'idiom' },
+    { w: '日新月异', p: 'ri4 xin1 yue4 yi4', lv: 'idiom' },
+    { w: '取长补短', p: 'qu3 chang2 bu3 duan3', lv: 'idiom' },
+    { w: '熟能生巧', p: 'shu2 neng2 sheng1 qiao3', lv: 'idiom' },
+    { w: '持之以恒', p: 'chi2 zhi1 yi3 heng2', lv: 'idiom' },
+    { w: '精益求精', p: 'jing1 yi4 qiu2 jing1', lv: 'idiom' },
+    { w: '一丝不苟', p: 'yi1 si1 bu4 gou3', lv: 'idiom' },
+
+    /* ---- 一句话 ---- */
+    { w: '我爱学习盲文。', p: 'wo3 ai4 xue2 xi2 mang2 wen2。', lv: 'sentence' },
+    { w: '今天的天气很好。', p: 'jin1 tian1 de5 tian1 qi4 hen3 hao3。', lv: 'sentence' },
+    { w: '你吃早饭了吗？', p: 'ni3 chi1 zao3 fan4 le5 ma5？', lv: 'sentence' },
+    { w: '他是一名老师。', p: 'ta1 shi4 yi1 ming2 lao3 shi1。', lv: 'sentence' },
+    { w: '我们一起去图书馆吧。', p: 'wo3 men5 yi4 qi3 qu4 tu2 shu1 guan3 ba5。', lv: 'sentence' },
+    { w: '春天来了，花开了。', p: 'chun1 tian1 lai2 le5，hua1 kai1 le5。', lv: 'sentence' },
+    { w: '妈妈在厨房做饭。', p: 'ma1 ma5 zai4 chu2 fang2 zuo4 fan4。', lv: 'sentence' },
+    { w: '读书使人进步。', p: 'du2 shu1 shi3 ren2 jin4 bu4。', lv: 'sentence' },
+    { w: '请把书放在桌子上。', p: 'qing3 ba3 shu1 fang4 zai4 zhuo1 zi5 shang4。', lv: 'sentence' },
+    { w: '北京是中国的首都。', p: 'bei3 jing1 shi4 zhong1 guo2 de5 shou3 du1。', lv: 'sentence' },
+
+    /* ---- 短文 ---- */
+    { w: '春天来了。小草绿了，花也开了。我们到公园里读书。',
+      p: 'chun1 tian1 lai2 le5。xiao3 cao3 lü4 le5，hua1 ye3 kai1 le5。wo3 men5 dao4 gong1 yuan2 li3 du2 shu1。', lv: 'passage' },
+    { w: '早晨，我打开窗户。阳光照进来，屋里很温暖。',
+      p: 'zao3 chen2，wo3 da3 kai1 chuang1 hu5。yang2 guang1 zhao4 jin4 lai2，wu1 li3 hen3 wen1 nuan3。', lv: 'passage' },
+    { w: '盲文是视障人士读书写字的工具。学好盲文，就能读到更多的书。',
+      p: 'mang2 wen2 shi4 shi4 zhang4 ren2 shi4 du2 shu1 xie3 zi4 de5 gong1 ju4。xue2 hao3 mang2 wen2，jiu4 neng2 du2 dao4 geng4 duo1 de5 shu1。', lv: 'passage' },
+    { w: '我有一个梦想。我想读遍图书馆里的书，也想把故事写给别人看。',
+      p: 'wo3 you3 yi1 ge5 meng4 xiang3。wo3 xiang3 du2 bian4 tu2 shu1 guan3 li3 de5 shu1，ye3 xiang3 ba3 gu4 shi5 xie3 gei3 bie2 ren2 kan4。', lv: 'passage' },
+    { w: '秋天到了，树叶黄了。我们走在校园的小路上，听见风在响。老师说，秋天是收获的季节。',
+      p: 'qiu1 tian1 dao4 le5，shu4 ye4 huang2 le5。wo3 men5 zou3 zai4 xiao4 yuan2 de5 xiao3 lu4 shang4，ting1 jian4 feng1 zai4 xiang3。lao3 shi1 shuo1，qiu1 tian1 shi4 shou1 huo4 de5 ji4 jie2。', lv: 'passage' },
+    { w: '每天早上，我都会读半个小时的书。书里有很远的地方，也有很多人。读得多了，心里就明白了。',
+      p: 'mei3 tian1 zao3 shang5，wo3 dou1 hui4 du2 ban4 ge5 xiao3 shi2 de5 shu1。shu1 li3 you3 hen3 yuan3 de5 di4 fang5，ye3 you3 hen3 duo1 ren2。du2 de5 duo1 le5，xin1 li3 jiu4 ming2 bai5 le5。', lv: 'passage' },
+    { w: '盲文有六个点，排成两列。手指轻轻摸过去，就能读出字来。这是很多人读书写字的方式。',
+      p: 'mang2 wen2 you3 liu4 ge5 dian3，pai2 cheng2 liang3 lie4。shou3 zhi3 qing1 qing1 mo1 guo4 qu5，jiu4 neng2 du2 chu1 zi4 lai2。zhe4 shi4 hen3 duo1 ren2 du2 shu1 xie3 zi4 de5 fang1 shi4。', lv: 'passage' },
+    { w: '下雪了，院子里一片白。孩子们跑出来堆雪人，笑声传得很远。冬天虽然冷，心却是热的。',
+      p: 'xia4 xue3 le5，yuan4 zi5 li3 yi2 pian4 bai2。hai2 zi5 men5 pao3 chu1 lai2 dui1 xue3 ren2，xiao4 sheng1 chuan2 de5 hen3 yuan3。dong1 tian1 sui1 ran2 leng3，xin1 que4 shi4 re4 de5。', lv: 'passage' },
+    { w: '小鸟在窗外的树上唱歌。奶奶说，它每天都来。我放下手里的书，安静地听。',
+      p: 'xiao3 niao3 zai4 chuang1 wai4 de5 shu4 shang4 chang4 ge1。nai3 nai5 shuo1，ta1 mei3 tian1 dou1 lai2。wo3 fang4 xia4 shou3 li3 de5 shu1，an1 jing4 de5 ting1。', lv: 'passage' },
+    { w: '图书馆里很安静。大家各自看书，偶尔翻一页。我喜欢这样的下午。',
+      p: 'tu2 shu1 guan3 li3 hen3 an1 jing4。da4 jia1 ge4 zi4 kan4 shu1，ou3 er3 fan1 yi2 ye4。wo3 xi3 huan5 zhe4 yang4 de5 xia4 wu3。', lv: 'passage' },
+    { w: '第一次学盲文，我摸着那些小点，怎么也分不清。老师说，慢慢来。一个月后，我终于读出了第一个句子。',
+      p: 'di4 yi1 ci4 xue2 mang2 wen2，wo3 mo1 zhe5 na4 xie1 xiao3 dian3，zen3 me5 ye3 fen1 bu4 qing1。lao3 shi1 shuo1，man4 man4 lai2。yi2 ge5 yue4 hou4，wo3 zhong1 yu2 du2 chu1 le5 di4 yi1 ge5 ju4 zi5。', lv: 'passage' },
+    { w: '春节到了，街上挂满了红灯笼。妈妈包饺子，爸爸贴春联。一家人坐在一起，说笑着等新年。',
+      p: 'chun1 jie2 dao4 le5，jie1 shang4 gua4 man3 le5 hong2 deng1 long5。ma1 ma5 bao1 jiao3 zi5，ba4 ba5 tie1 chun1 lian2。yi4 jia1 ren2 zuo4 zai4 yi4 qi3，shuo1 xiao4 zhe5 deng3 xin1 nian2。', lv: 'passage' }
+  ];
+
+  global.LEVELS = LEVELS;
+  global.WORDS = ITEMS;
+})(this);
