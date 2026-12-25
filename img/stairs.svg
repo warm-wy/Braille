@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-labelledby="title desc">
+  <title id="title">楼梯扶手示意</title>
+  <desc id="desc">楼梯台阶、扶手和“小心台阶”提示牌</desc>
+  <rect width="480" height="300" fill="#f2f1ec"/>
+  <path d="M48 248h96v-42h96v-42h96v-42h96v-42h-96" fill="none" stroke="#121417" stroke-width="2"/>
+  <path d="M48 248h384" stroke="#121417" stroke-width="2"/>
+  <path d="M74 226L386 92" stroke="#1f4a5c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M92 226v-18M180 186v-18M268 146v-18M356 106v-18" stroke="#1f4a5c" stroke-width="3"/>
+  <rect x="292" y="38" width="132" height="46" rx="4" fill="#fbfaf6" stroke="#121417" stroke-width="2"/>
+  <text x="358" y="68" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#121417">小心台阶</text>
+  <g fill="#121417">
+    <circle cx="306" cy="104" r="2.6"/><circle cx="314" cy="104" r="2.6"/><circle cx="322" cy="104" r="2.6"/>
+    <circle cx="330" cy="104" r="2.6"/><circle cx="338" cy="104" r="2.6"/><circle cx="346" cy="104" r="2.6"/>
+    <circle cx="354" cy="104" r="2.6"/><circle cx="362" cy="104" r="2.6"/><circle cx="370" cy="104" r="2.6"/>
+    <circle cx="378" cy="104" r="2.6"/><circle cx="386" cy="104" r="2.6"/><circle cx="394" cy="104" r="2.6"/>
+  </g>
+  <path d="M366 84v-10M366 84h-10" stroke="#b98a3c" stroke-width="2"/>
+</svg>
